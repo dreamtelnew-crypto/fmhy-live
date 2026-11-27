@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/fmhy-live/sw.js', { scope: '/fmhy-live/' })})}
