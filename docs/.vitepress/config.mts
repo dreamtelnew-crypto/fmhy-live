@@ -313,9 +313,42 @@ export default defineConfig({
               handler: 'NetworkFirst',
               options: {
                 cacheName: 'pages-cache',
+                networkTimeoutSeconds: 4,
                 expiration: {
-                  maxEntries: 50,
-                  maxAgeSeconds: 60 * 60 * 24 // 1 day
+                  maxEntries: 200,
+                  maxAgeSeconds: 60 * 60 * 24 * 30 // 30 days
+                },
+                cacheableResponse: {
+                  statuses: [0, 200]
+                }
+              }
+            },
+            {
+              urlPattern: /(?:mirror-updates|mirror-health)\.json$/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'mirror-data-cache',
+                networkTimeoutSeconds: 4,
+                expiration: {
+                  maxEntries: 10,
+                  maxAgeSeconds: 60 * 60 * 24 * 7
+                },
+                cacheableResponse: {
+                  statuses: [0, 200]
+                }
+              }
+            },
+            {
+              urlPattern: /(?:semantic-index\.bin|@localSearchIndex.*\.js)$/i,
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'search-index-cache',
+                expiration: {
+                  maxEntries: 16,
+                  maxAgeSeconds: 60 * 60 * 24 * 14
+                },
+                cacheableResponse: {
+                  statuses: [0, 200]
                 }
               }
             }

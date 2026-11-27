@@ -29,6 +29,8 @@ const IGNORED_FILES = [
   'docs/startpage.md',
   'docs/single-page.md',
   'docs/public/single-page.md',
+  'docs/mirror-updates.md',
+  'docs/my-vault.md',
   OUTPUT_FILE
 ]
 

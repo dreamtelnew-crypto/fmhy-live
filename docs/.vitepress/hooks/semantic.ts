@@ -154,6 +154,10 @@ async function embedAll(texts: string[]): Promise<Float32Array> {
 
 /** Writes the semantic search index (see theme/search/semantic.ts). */
 export async function generateSemanticIndex(config: SiteConfig) {
+  if (process.env.FMHY_SKIP_SEMANTIC === 'true') {
+    consola.info('Skipping semantic search index (FMHY_SKIP_SEMANTIC=true).')
+    return
+  }
   const start = performance.now()
   const sections = [...indexedSections.entries()]
     .sort(([a], [b]) => a.localeCompare(b))

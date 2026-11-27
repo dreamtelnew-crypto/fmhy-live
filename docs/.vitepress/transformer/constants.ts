@@ -28,7 +28,9 @@ export const excluded = [
   'feedback.md',
   'index.md',
   'sandbox.md',
-  'startpage.md'
+  'startpage.md',
+  'mirror-updates.md',
+  'my-vault.md'
 ]
 
 function escapeHtml(value: string) {
