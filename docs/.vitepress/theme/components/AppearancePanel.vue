@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import type { DisplayMode } from '../themes/types'
 import { useData } from 'vitepress'
+import {
+  appearanceSettings,
+  isStudioOpen,
+  randomizeMirrorThemeAndFont,
+  updateMirrorAppearance
+} from '../composables/mirrorAppearance'
 import { useTheme } from '../themes/themeHandler'
 import { revealThemeChange } from '../themes/themeTransition'
 import ColorPicker from './ColorPicker.vue'
@@ -42,6 +48,11 @@ const isActiveChoice = (choice: ModeChoice) => {
 
 const requestClose = () => {
   if (props.closeOnSelect) emit('requestClose')
+}
+
+const openStudio = () => {
+  isStudioOpen.value = true
+  emit('requestClose')
 }
 
 const selectMode = async (choice: ModeChoice, event: MouseEvent) => {
@@ -86,6 +97,58 @@ const selectMode = async (choice: ModeChoice, event: MouseEvent) => {
 
     <div class="appearance-panel-colors">
       <ColorPicker compact @select="requestClose" />
+    </div>
+
+    <div class="appearance-panel-divider" />
+
+    <div class="appearance-panel-studio">
+      <div class="appearance-panel-size-row">
+        <span class="text-xs text-[var(--vp-c-text-2)]">Text Size</span>
+        <div class="appearance-panel-size-btns">
+          <button
+            type="button"
+            class="appearance-mini-btn"
+            aria-label="Decrease font size"
+            @click.stop="
+              updateMirrorAppearance({
+                fontSizePx: Math.max(12, appearanceSettings.fontSizePx - 1)
+              })
+            "
+          >
+            A-
+          </button>
+          <span class="text-xs font-semibold">
+            {{ appearanceSettings.fontSizePx }}px
+          </span>
+          <button
+            type="button"
+            class="appearance-mini-btn"
+            aria-label="Increase font size"
+            @click.stop="
+              updateMirrorAppearance({
+                fontSizePx: Math.min(26, appearanceSettings.fontSizePx + 1)
+              })
+            "
+          >
+            A+
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="appearance-studio-cta primary"
+        @click.stop="openStudio"
+      >
+        🎨 1,200+ Themes &amp; 2,070+ Fonts
+      </button>
+      <button
+        type="button"
+        class="appearance-studio-cta"
+        @click.stop="randomizeMirrorThemeAndFont(true)"
+      >
+        🎲 Surprise Theme &amp; Font
+      </button>
     </div>
   </div>
 </template>
@@ -150,5 +213,55 @@ const selectMode = async (choice: ModeChoice, event: MouseEvent) => {
 
 .appearance-panel-colors {
   padding: 4px var(--appearance-panel-inline-padding) 6px;
+}
+
+.appearance-panel-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px var(--appearance-panel-inline-padding) 6px;
+}
+
+.appearance-panel-size-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.appearance-panel-size-btns {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.appearance-mini-btn {
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.appearance-studio-cta {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+
+  &.primary {
+    color: #fff;
+    background: var(--vp-c-brand-1);
+    border-color: var(--vp-c-brand-1);
+  }
 }
 </style>

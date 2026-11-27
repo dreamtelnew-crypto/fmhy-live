@@ -1,4 +1,10 @@
+import type { MirrorAppearanceSettings } from './mirrorAppearance'
 import { ref } from 'vue'
+import {
+  APPEARANCE_STORAGE_KEY,
+  applyMirrorCustomizations,
+  loadAppearanceSettings
+} from './mirrorAppearance'
 
 export interface PinnedLink {
   url: string
@@ -44,6 +50,7 @@ export interface VaultExportPayload {
   customLinks: CustomLink[]
   encryptedNotes: EncryptedNote[]
   startpageBookmarks: StartpageBookmark[]
+  appearance?: MirrorAppearanceSettings
 }
 
 export interface GistSyncConfig {
@@ -334,13 +341,19 @@ export function deleteEncryptedNote(id: string) {
 
 export function exportVaultPayload(): VaultExportPayload {
   loadVault(true)
+  loadAppearanceSettings(true)
+  const storedAppearance = readJson<MirrorAppearanceSettings | undefined>(
+    APPEARANCE_STORAGE_KEY,
+    undefined
+  )
   return {
     version: 1,
     exportedAt: new Date().toISOString(),
     pinnedLinks: pinnedLinks.value,
     customLinks: customLinks.value,
     encryptedNotes: encryptedNotes.value,
-    startpageBookmarks: startpageBookmarks.value
+    startpageBookmarks: startpageBookmarks.value,
+    ...(storedAppearance ? { appearance: storedAppearance } : {})
   }
 }
 
@@ -384,7 +397,10 @@ export function decodeSyncToken(rawToken: string): VaultExportPayload {
       parsed.startpageBookmarks
     ).filter(
       (item) => item && typeof item.url === 'string' && isSafeUrl(item.url)
-    )
+    ),
+    ...(parsed.appearance && typeof parsed.appearance === 'object'
+      ? { appearance: parsed.appearance }
+      : {})
   }
 }
 
@@ -393,6 +409,11 @@ export function applyVaultPayload(
   mode: 'merge' | 'replace' = 'merge'
 ) {
   loadVault()
+  if (payload.appearance && typeof payload.appearance === 'object') {
+    writeJson(APPEARANCE_STORAGE_KEY, payload.appearance)
+    loadAppearanceSettings(true)
+    applyMirrorCustomizations()
+  }
   if (mode === 'replace') {
     pinnedLinks.value = [...payload.pinnedLinks]
     customLinks.value = [...payload.customLinks]

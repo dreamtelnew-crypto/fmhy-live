@@ -23,6 +23,15 @@ const STORAGE_KEY_MODE = 'vitepress-display-mode'
 const STORAGE_KEY_AMOLED = 'vitepress-amoled-enabled'
 const STORAGE_KEY_VARS = 'vitepress-theme-vars'
 
+let mirrorThemeHook: ((mode: DisplayMode, amoled: boolean) => void) | null =
+  null
+
+export function setMirrorThemeHook(
+  hook: ((mode: DisplayMode, amoled: boolean) => void) | null
+) {
+  mirrorThemeHook = hook
+}
+
 function resolveThemeName(name?: string | null): string {
   if (name && themeRegistry[name]) return name
   if (name && themeRegistry[`color-${name}`]) return `color-${name}`
@@ -101,6 +110,7 @@ export class ThemeHandler {
 
     const modeColors = theme.modes[currentMode]
     this.applyCSSVariables(modeColors, theme)
+    mirrorThemeHook?.(currentMode, this.amoledEnabled.value)
     this.persistInlineVars()
   }
 
@@ -113,7 +123,7 @@ export class ThemeHandler {
     const vars: Record<string, string> = {}
     for (let i = 0; i < root.style.length; i++) {
       const prop = root.style[i]
-      if (prop.startsWith('--vp-')) {
+      if (prop.startsWith('--vp-') || prop.startsWith('--fmhy-')) {
         vars[prop] = root.style.getPropertyValue(prop)
       }
     }

@@ -192,10 +192,29 @@ export default defineConfig({
             if (varsJson) {
               var vars = JSON.parse(varsJson);
               for (var k in vars) {
-                if (Object.prototype.hasOwnProperty.call(vars, k) && k.indexOf('--vp-') === 0) {
+                if (
+                  Object.prototype.hasOwnProperty.call(vars, k) &&
+                  (k.indexOf('--vp-') === 0 || k.indexOf('--fmhy-') === 0)
+                ) {
                   d.style.setProperty(k, vars[k]);
                 }
               }
+            }
+            var bootFontsJson = localStorage.getItem('fmhy-mirror-boot-fonts');
+            if (bootFontsJson) {
+              var bf = JSON.parse(bootFontsJson);
+              if (bf.hasWp) d.classList.add('has-mirror-wallpaper');
+              var injectFont = function(id, href) {
+                if (!href || href.indexOf('https://fonts.googleapis.com/') !== 0) return;
+                if (document.getElementById(id)) return;
+                var link = document.createElement('link');
+                link.id = id;
+                link.rel = 'stylesheet';
+                link.href = href;
+                document.head.appendChild(link);
+              };
+              injectFont('fmhy-gfont-body', bf.body);
+              injectFont('fmhy-gfont-mono', bf.mono);
             }
           } catch (e) {}
         })();
@@ -286,7 +305,21 @@ export default defineConfig({
               options: {
                 cacheName: 'google-fonts-cache',
                 expiration: {
-                  maxEntries: 10,
+                  maxEntries: 20,
+                  maxAgeSeconds: 60 * 60 * 24 * 365 // 365 days
+                },
+                cacheableResponse: {
+                  statuses: [0, 200]
+                }
+              }
+            },
+            {
+              urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'google-fonts-files-cache',
+                expiration: {
+                  maxEntries: 60,
                   maxAgeSeconds: 60 * 60 * 24 * 365 // 365 days
                 },
                 cacheableResponse: {

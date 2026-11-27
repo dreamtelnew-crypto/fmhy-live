@@ -8,11 +8,13 @@ import CriticalDialog from './components/CriticalDialog.vue'
 import DocLinkTools from './components/DocLinkTools.vue'
 import MobileQuickBar from './components/MobileQuickBar.vue'
 import Sidebar from './components/SidebarCard.vue'
+import ThemeStudio from './components/ThemeStudio.vue'
 import {
   dismissCritical,
   isCriticalDismissed
 } from './composables/criticalNotes'
 import { getCriticalNote } from './composables/criticalRegistry'
+import { isStudioOpen } from './composables/mirrorAppearance'
 import { useSearchFromQuery } from './composables/searchFromQuery'
 import { useSearchPrefetch } from './composables/searchPrefetch'
 
@@ -309,6 +311,7 @@ onUnmounted(() => {
 </script>
 
 <template>
+  <div class="fmhy-wallpaper-backdrop" aria-hidden="true"></div>
   <div class="fmhy-scroll-inset" aria-hidden="true"></div>
   <Layout>
     <template #sidebar-nav-after>
@@ -343,6 +346,17 @@ onUnmounted(() => {
   </CriticalDialog>
   <DocLinkTools />
   <MobileQuickBar />
+  <Teleport to="body">
+    <div
+      v-if="isStudioOpen"
+      class="fmhy-studio-modal-backdrop"
+      @click.self="isStudioOpen = false"
+    >
+      <div class="fmhy-studio-modal-wrap">
+        <ThemeStudio @close="isStudioOpen = false" />
+      </div>
+    </div>
+  </Teleport>
 </template>
 
 <style>
@@ -372,5 +386,25 @@ onUnmounted(() => {
    before the JS animation runs. */
 html:not(.dark)::view-transition-new(root) {
   clip-path: circle(0px);
+}
+
+.fmhy-studio-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(6px);
+}
+
+.fmhy-studio-modal-wrap {
+  width: min(920px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
 }
 </style>

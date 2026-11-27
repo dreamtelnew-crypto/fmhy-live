@@ -7,6 +7,7 @@ const IGNORED_DOCS = new Set([
   'docs/public/single-page.md',
   'docs/mirror-updates.md',
   'docs/my-vault.md',
+  'docs/studio.md',
   'docs/index.md',
   'docs/posts.md',
   'docs/startpage.md',

@@ -31,6 +31,7 @@ const IGNORED_FILES = [
   'docs/public/single-page.md',
   'docs/mirror-updates.md',
   'docs/my-vault.md',
+  'docs/studio.md',
   OUTPUT_FILE
 ]
 

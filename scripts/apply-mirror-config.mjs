@@ -123,6 +123,93 @@ const basePrefix = baseUrl === '/' ? '' : baseUrl.replace(/\\/+$/, '')`,
     'docs/.vitepress/config.mts (Workbox offline cache)'
   )
 
+  if (!out.includes(`fmhy-mirror-boot-fonts`)) {
+    out = replaceOnce(
+      out,
+      `            if (varsJson) {
+              var vars = JSON.parse(varsJson);
+              for (var k in vars) {
+                if (Object.prototype.hasOwnProperty.call(vars, k) && k.indexOf('--vp-') === 0) {
+                  d.style.setProperty(k, vars[k]);
+                }
+              }
+            }`,
+      `            if (varsJson) {
+              var vars = JSON.parse(varsJson);
+              for (var k in vars) {
+                if (
+                  Object.prototype.hasOwnProperty.call(vars, k) &&
+                  (k.indexOf('--vp-') === 0 || k.indexOf('--fmhy-') === 0)
+                ) {
+                  d.style.setProperty(k, vars[k]);
+                }
+              }
+            }
+            var bootFontsJson = localStorage.getItem('fmhy-mirror-boot-fonts');
+            if (bootFontsJson) {
+              var bf = JSON.parse(bootFontsJson);
+              if (bf.hasWp) d.classList.add('has-mirror-wallpaper');
+              var injectFont = function(id, href) {
+                if (!href || href.indexOf('https://fonts.googleapis.com/') !== 0) return;
+                if (document.getElementById(id)) return;
+                var link = document.createElement('link');
+                link.id = id;
+                link.rel = 'stylesheet';
+                link.href = href;
+                document.head.appendChild(link);
+              };
+              injectFont('fmhy-gfont-body', bf.body);
+              injectFont('fmhy-gfont-mono', bf.mono);
+            }`,
+      'docs/.vitepress/config.mts (pre-paint mirror fonts)'
+    )
+  }
+
+  if (!out.includes('google-fonts-files-cache')) {
+    out = replaceOnce(
+      out,
+      `              urlPattern: /^https:\\/\\/fonts\\.googleapis\\.com\\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'google-fonts-cache',
+                expiration: {
+                  maxEntries: 10,
+                  maxAgeSeconds: 60 * 60 * 24 * 365 // 365 days
+                },
+                cacheableResponse: {
+                  statuses: [0, 200]
+                }
+              }`,
+      `              urlPattern: /^https:\\/\\/fonts\\.googleapis\\.com\\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'google-fonts-cache',
+                expiration: {
+                  maxEntries: 20,
+                  maxAgeSeconds: 60 * 60 * 24 * 365 // 365 days
+                },
+                cacheableResponse: {
+                  statuses: [0, 200]
+                }
+              }
+            },
+            {
+              urlPattern: /^https:\\/\\/fonts\\.gstatic\\.com\\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'google-fonts-files-cache',
+                expiration: {
+                  maxEntries: 60,
+                  maxAgeSeconds: 60 * 60 * 24 * 365 // 365 days
+                },
+                cacheableResponse: {
+                  statuses: [0, 200]
+                }
+              }`,
+      'docs/.vitepress/config.mts (Google Fonts files cache)'
+    )
+  }
+
   return out
 })
 
@@ -190,7 +277,7 @@ export const meta = {
     'docs/.vitepress/shared.ts (feedback)'
   )
 
-  if (!out.includes(`'mirror-updates.md'`)) {
+  if (!out.includes(`'studio.md'`)) {
     out = replaceOnce(
       out,
       `  'sandbox.md',
@@ -199,13 +286,14 @@ export const meta = {
       `  'sandbox.md',
   'startpage.md',
   'mirror-updates.md',
-  'my-vault.md'
+  'my-vault.md',
+  'studio.md'
 ]`,
       'docs/.vitepress/shared.ts (excluded)'
     )
   }
 
-  if (!out.includes(`link: '/my-vault'`)) {
+  if (!out.includes(`link: '/studio'`)) {
     out = replaceOnce(
       out,
       `  { text: '📑 Changelog', link: '/posts/changelog-sites' },
@@ -213,6 +301,7 @@ export const meta = {
     text: '🛠️ Tools',`,
       `  { text: '📑 Changelog', link: '/posts/changelog-sites' },
   { text: '⭐ Vault', link: '/my-vault' },
+  { text: '🎨 Studio', link: '/studio' },
   { text: '🔄 Digest', link: '/mirror-updates' },
   {
     text: '🛠️ Tools',`,
@@ -233,6 +322,10 @@ export const meta = {
     link: '/my-vault'
   },
   {
+    text: '<span class="i-twemoji:artist-palette"></span> Theme Studio',
+    link: '/studio'
+  },
+  {
     text: '<span class="i-twemoji:counterclockwise-arrows-button"></span> Mirror Updates',
     link: '/mirror-updates'
   },`,
@@ -245,7 +338,7 @@ export const meta = {
 
 // 2b. Exclude custom mirror pages from wiki markdown header transformer
 updateFile('docs/.vitepress/transformer/constants.ts', (text) => {
-  if (text.includes(`'mirror-updates.md'`)) return text
+  if (text.includes(`'studio.md'`)) return text
   return replaceOnce(
     text,
     `  'sandbox.md',
@@ -254,23 +347,38 @@ updateFile('docs/.vitepress/transformer/constants.ts', (text) => {
     `  'sandbox.md',
   'startpage.md',
   'mirror-updates.md',
-  'my-vault.md'
+  'my-vault.md',
+  'studio.md'
 ]`,
     'docs/.vitepress/transformer/constants.ts (excluded)'
   )
 })
 
-// 2c. Mount MobileQuickBar and DocLinkTools inside Layout.vue
+// 2c. Mount MobileQuickBar, DocLinkTools, and ThemeStudio inside Layout.vue
 updateFile('docs/.vitepress/theme/Layout.vue', (text) => {
   let out = text
-  if (!out.includes('MobileQuickBar')) {
+  if (!out.includes('ThemeStudio')) {
     out = replaceOnce(
       out,
       `import CriticalDialog from './components/CriticalDialog.vue'`,
       `import CriticalDialog from './components/CriticalDialog.vue'
 import DocLinkTools from './components/DocLinkTools.vue'
-import MobileQuickBar from './components/MobileQuickBar.vue'`,
+import MobileQuickBar from './components/MobileQuickBar.vue'
+import ThemeStudio from './components/ThemeStudio.vue'`,
       'docs/.vitepress/theme/Layout.vue (imports)'
+    )
+    out = replaceOnce(
+      out,
+      `import { getCriticalNote } from './composables/criticalRegistry'`,
+      `import { getCriticalNote } from './composables/criticalRegistry'
+import { isStudioOpen } from './composables/mirrorAppearance'`,
+      'docs/.vitepress/theme/Layout.vue (studio import)'
+    )
+    out = replaceOnce(
+      out,
+      `<template>\n  <div class="fmhy-scroll-inset"`,
+      `<template>\n  <div class="fmhy-wallpaper-backdrop" aria-hidden="true"></div>\n  <div class="fmhy-scroll-inset"`,
+      'docs/.vitepress/theme/Layout.vue (backdrop)'
     )
     out = replaceOnce(
       out,
@@ -279,6 +387,17 @@ import MobileQuickBar from './components/MobileQuickBar.vue'`,
       `  </CriticalDialog>
   <DocLinkTools />
   <MobileQuickBar />
+  <Teleport to="body">
+    <div
+      v-if="isStudioOpen"
+      class="fmhy-studio-modal-backdrop"
+      @click.self="isStudioOpen = false"
+    >
+      <div class="fmhy-studio-modal-wrap">
+        <ThemeStudio @close="isStudioOpen = false" />
+      </div>
+    </div>
+  </Teleport>
 </template>`,
       'docs/.vitepress/theme/Layout.vue (template)'
     )
@@ -286,7 +405,7 @@ import MobileQuickBar from './components/MobileQuickBar.vue'`,
   return out
 })
 
-// 3. Make seasonal favicons work under repository subpath deployments
+// 3. Make seasonal favicons work under repository subpath deployments and init appearance
 updateFile('docs/.vitepress/theme/index.ts', (text) => {
   let out = text
   if (!out.includes('withBase')) {
@@ -295,6 +414,22 @@ updateFile('docs/.vitepress/theme/index.ts', (text) => {
       `import type { Theme } from 'vitepress'`,
       `import type { Theme } from 'vitepress'\nimport { withBase } from 'vitepress'`,
       'docs/.vitepress/theme/index.ts (import)'
+    )
+  }
+  if (!out.includes('mirrorStudio.css')) {
+    out = replaceOnce(
+      out,
+      `import './style.scss'`,
+      `import { initMirrorAppearance } from './composables/mirrorAppearance'\n\nimport './style.scss'\nimport './styles/mirrorStudio.css'`,
+      'docs/.vitepress/theme/index.ts (styles)'
+    )
+  }
+  if (!out.includes('initMirrorAppearance()')) {
+    out = replaceOnce(
+      out,
+      `    if (typeof window !== 'undefined') {\n      applySeasonalBranding()`,
+      `    if (typeof window !== 'undefined') {\n      initMirrorAppearance()\n      applySeasonalBranding()`,
+      'docs/.vitepress/theme/index.ts (initMirrorAppearance)'
     )
   }
 
@@ -447,7 +582,7 @@ updateFile('.github/workflows/deploy-api.yml', (text) => {
 
 // 8. Ensure generate-removed.js, package.json, and .gitignore preserve mirror pages & generators
 updateFile('scripts/generate-removed.js', (text) => {
-  if (text.includes(`'docs/mirror-updates.md'`)) return text
+  if (text.includes(`'docs/studio.md'`)) return text
   return replaceOnce(
     text,
     `  'docs/public/single-page.md',
@@ -455,6 +590,7 @@ updateFile('scripts/generate-removed.js', (text) => {
     `  'docs/public/single-page.md',
   'docs/mirror-updates.md',
   'docs/my-vault.md',
+  'docs/studio.md',
   OUTPUT_FILE`,
     'scripts/generate-removed.js (IGNORED_FILES)'
   )
