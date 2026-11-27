@@ -30,7 +30,13 @@ import { replaceNoteLink } from './utils/markdown'
 
 // @unocss-include
 
-const baseUrl = process.env.GITHUB_ACTIONS ? '/edit' : '/'
+const repoName = process.env.GITHUB_REPOSITORY?.split('/')[1]
+const baseUrl =
+  process.env.VITEPRESS_BASE ??
+  (process.env.GITHUB_ACTIONS && repoName && !repoName.endsWith('.github.io')
+    ? `/${repoName}`
+    : '/')
+const basePrefix = baseUrl === '/' ? '' : baseUrl.replace(/\/+$/, '')
 
 // Sitemap host. Returns a bare origin from a bare host or http(s) URL, or
 // undefined when the value is unusable, so a bad value can never reach the
@@ -71,9 +77,9 @@ const resolveSiteHost = () => {
 }
 const siteHost = resolveSiteHost()
 export default defineConfig({
-  title: 'FMHY',
+  title: 'FMHY Mirror',
   description: meta.description,
-  titleTemplate: ':title • freemediaheckyeah',
+  titleTemplate: ':title • FMHY Mirror',
   lang: 'en-US',
   lastUpdated: false,
   cleanUrls: true,
@@ -90,26 +96,34 @@ export default defineConfig({
     ['meta', { name: 'og:type', content: 'website' }],
     ['meta', { name: 'og:locale', content: 'en' }],
     // ['meta', { 'http-equiv': 'onion-location', content: 'http://fnp47tywqhwygfkkik3dkgreocdbevjslzs6fw4zbotomcbqeuyahjqd.onion' }],
-    ['link', { rel: 'icon', href: '/fmhy.ico' }],
+    ['link', { rel: 'icon', href: `${basePrefix}/fmhy.ico` }],
     [
       'link',
       {
         rel: 'alternate',
         type: 'application/rss+xml',
         title: 'FMHY RSS Feed',
-        href: '/feed.rss'
+        href: `${basePrefix}/feed.rss`
       }
     ],
     // PWA
-    ['link', { rel: 'manifest', href: '/manifest.json' }],
+    ['link', { rel: 'manifest', href: `${basePrefix}/manifest.json` }],
     [
       'link',
-      { rel: 'alternate icon', href: '/pwa_icon.png', type: 'image/png' }
+      {
+        rel: 'alternate icon',
+        href: `${basePrefix}/pwa_icon.png`,
+        type: 'image/png'
+      }
     ],
     ['meta', { name: 'keywords', content: meta.keywords.join(' ') }],
     [
       'link',
-      { rel: 'apple-touch-icon', href: '/pwa_icon.png', sizes: '192x192' }
+      {
+        rel: 'apple-touch-icon',
+        href: `${basePrefix}/pwa_icon.png`,
+        sizes: '192x192'
+      }
     ],
     ['meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }],
     [

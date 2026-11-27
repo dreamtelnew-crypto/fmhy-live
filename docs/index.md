@@ -4,8 +4,9 @@ layout: home
 description: The largest collection of free stuff on the internet!
 
 hero:
-  name: freemediaheckyeah
-  tagline: The largest collection of free stuff on the internet!
+  name: FMHY Mirror
+  tagline:
+    Personal live mirror of freemediaheckyeah, auto-synced daily from fmhy/edit.
   announcement:
     title: November Updates 🍂
     link: /posts/nov-2026

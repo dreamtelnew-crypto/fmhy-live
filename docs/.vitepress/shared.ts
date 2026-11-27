@@ -18,10 +18,18 @@ import type { DefaultTheme } from 'vitepress'
 
 // @unocss-include
 
+const safeEnv = (key: string) =>
+  typeof process !== 'undefined' ? process.env?.[key] : undefined
+
+const vercelHost =
+  safeEnv('VERCEL_PROJECT_PRODUCTION_URL') || safeEnv('VERCEL_URL')
+
 export const meta = {
-  name: 'freemediaheckyeah',
-  description: 'The largest collection of free stuff on the internet!',
-  hostname: 'https://fmhy.net',
+  name: 'FMHY Mirror',
+  description: 'Personal live mirror synced from fmhy/edit.',
+  hostname:
+    safeEnv('SITE_HOST') ||
+    (vercelHost ? `https://${vercelHost}` : 'https://localhost'),
   keywords: ['stream', 'movies', 'gaming', 'reading', 'anime'],
   build: {
     api: true,
@@ -127,9 +135,6 @@ export function normalizeSearchUrl(value: string) {
   return `${hostPath}${query ? `?${query}` : ''}${hash ? `#${hash}` : ''}`
 }
 
-const safeEnv = (key: string) =>
-  typeof process !== 'undefined' ? process.env?.[key] : undefined
-
 // Treat the common falsy spellings as "off", not just the exact string 'false'.
 const isFalsy = (val?: string) =>
   ['false', '0', 'no', 'off'].includes((val ?? '').trim().toLowerCase())
@@ -137,7 +142,11 @@ const isFalsy = (val?: string) =>
 if (isFalsy(safeEnv('FMHY_BUILD_NSFW'))) {
   meta.build.nsfw = false
 }
-if (isFalsy(safeEnv('FMHY_BUILD_API'))) {
+if (
+  isFalsy(safeEnv('FMHY_BUILD_API')) ||
+  ((safeEnv('VERCEL') || safeEnv('GITHUB_ACTIONS')) &&
+    safeEnv('FMHY_BUILD_API') !== 'true')
+) {
   meta.build.api = false
 }
 
@@ -154,7 +163,9 @@ export const commitRef =
       ? formatCommitRef(commitStart)
       : 'dev'
 
-export const feedback = `<a href="/feedback" class="feedback-footer">Made with ❤</a>`
+export const feedback = meta.build.api
+  ? `<a href="/feedback" class="feedback-footer">Made with ❤</a>`
+  : `Mirror synced from <a href="https://github.com/fmhy/edit">fmhy/edit</a>`
 
 export const socialLinks: DefaultTheme.SocialLink[] = [
   { icon: 'github', link: 'https://github.com/fmhy/edit' },
@@ -190,7 +201,10 @@ export const nav: DefaultTheme.NavItem[] = [
       { text: '💬 Feedback', link: '/feedback' },
       { text: '💾 Backups', link: '/other/backups' },
       { text: '📖 Piracy Glossary', link: 'https://fluffle.cc/piracyglossary' },
-      { text: '🕊️ SFW FMHY', link: 'https://fmhy.vencat.dev/other/backups#sfw-instances' },
+      {
+        text: '🕊️ SFW FMHY',
+        link: 'https://fmhy.vencat.dev/other/backups#sfw-instances'
+      },
       {
         text: '🏷️ FMHY Badge',
         link: 'https://jmcrafter26.github.io/badges/cozy/?search=fmhy'

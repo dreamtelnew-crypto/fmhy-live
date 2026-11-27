@@ -1,0 +1,64 @@
+name: Sync Upstream FMHY
+
+on:
+  schedule:
+    - cron: '0 3 * * *' # Daily at 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository != 'fmhy/edit'
+    runs-on: ubuntu-latest
+    outputs:
+      updated: ${{ steps.sync.outputs.updated }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Sync from upstream fmhy/edit
+        id: sync
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git remote add upstream https://github.com/fmhy/edit.git || git remote set-url upstream https://github.com/fmhy/edit.git
+          git fetch upstream main
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Already up to date with upstream/main."
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git merge -X theirs --no-commit --no-edit upstream/main || true
+          git checkout --ours -- .github/workflows/sync-upstream.yml scripts/apply-mirror-config.mjs
+          node scripts/apply-mirror-config.mjs
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No net changes after merge."
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit --no-verify -m "chore: sync upstream fmhy/edit"
+          git push origin HEAD:main
+          echo "updated=true" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: sync
+    if:
+      needs.sync.outputs.updated == 'true' || github.event_name ==
+      'workflow_dispatch'
+    uses: ./.github/workflows/deploy-gh-pages.yml

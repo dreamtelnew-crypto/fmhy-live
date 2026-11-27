@@ -15,6 +15,7 @@
  */
 
 import type { Theme } from 'vitepress'
+import { withBase } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import { loadProgress } from './composables/nprogress'
 import {
@@ -77,10 +78,10 @@ const applySeasonalBranding = () => {
   const favicon = document.querySelector<HTMLLinkElement>("link[rel='icon']")
   if (favicon) {
     favicon.href = isJune
-      ? '/june_icon.webp'
+      ? withBase('/june_icon.webp')
       : isOctober
-        ? '/hall.png'
-        : '/fmhy.ico'
+        ? withBase('/hall.png')
+        : withBase('/fmhy.ico')
     favicon.type = isJune
       ? 'image/webp'
       : isOctober
@@ -92,14 +93,18 @@ const applySeasonalBranding = () => {
     "link[rel='alternate icon']"
   )
   if (alternateIcon) {
-    alternateIcon.href = isOctober ? '/hall.png' : '/pwa_icon.png'
+    alternateIcon.href = isOctober
+      ? withBase('/hall.png')
+      : withBase('/pwa_icon.png')
   }
 
   const appleIcon = document.querySelector<HTMLLinkElement>(
     "link[rel='apple-touch-icon']"
   )
   if (appleIcon) {
-    appleIcon.href = isOctober ? '/hall.png' : '/pwa_icon.png'
+    appleIcon.href = isOctober
+      ? withBase('/hall.png')
+      : withBase('/pwa_icon.png')
   }
 
   const themeColor = document.querySelector<HTMLMetaElement>(
