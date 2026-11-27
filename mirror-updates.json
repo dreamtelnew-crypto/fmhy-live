@@ -1,0 +1,1966 @@
+{
+  "generatedAt": "2026-11-27T17:15:19.170Z",
+  "commitsAnalyzed": 15,
+  "summary": {
+    "addedCount": 124,
+    "removedCount": 134,
+    "pagesTouched": 23
+  },
+  "recentCommits": [
+    {
+      "hash": "75c6740830fd6042911654468fcf60916bc8a603",
+      "shortHash": "75c67408",
+      "date": "2026-11-27",
+      "subject": "feat: add mobile bar, offline PWA, personal vault sync, link helpers, and diff digest",
+      "pages": [],
+      "addedCount": 0,
+      "removedCount": 0
+    },
+    {
+      "hash": "0f543af35cd4563d516b8ae27790968a58a080ff",
+      "shortHash": "0f543af3",
+      "date": "2026-11-27",
+      "subject": "fix: run single-core semantic index inline to prevent CI worker hang",
+      "pages": [],
+      "addedCount": 0,
+      "removedCount": 0
+    },
+    {
+      "hash": "98b5ddf571ef8fee306ec1fb8f6ce15481c39442",
+      "shortHash": "98b5ddf5",
+      "date": "2026-11-27",
+      "subject": "chore: configure GitHub Pages & Vercel mirror with daily sync",
+      "pages": [],
+      "addedCount": 0,
+      "removedCount": 0
+    },
+    {
+      "hash": "739c35d7c9d1cc6b89480d6768fbb89b00596991",
+      "shortHash": "739c35d7",
+      "date": "2026-11-27",
+      "subject": "updated 18 pages",
+      "pages": [
+        "/ai",
+        "/audio",
+        "/downloading",
+        "/gaming",
+        "/internet-tools",
+        "/linux-macos",
+        "/mobile",
+        "/non-english"
+      ],
+      "addedCount": 187,
+      "removedCount": 165
+    },
+    {
+      "hash": "13755f6fd3cadfe724fc8a12d34c4a8a2e9e9d5a",
+      "shortHash": "13755f6f",
+      "date": "2026-11-27",
+      "subject": "chore: rotate streaming aggregators (FIFO)",
+      "pages": [
+        "/video"
+      ],
+      "addedCount": 7,
+      "removedCount": 7
+    },
+    {
+      "hash": "ce1694126b6b03a016700bdfaa261854d6450b32",
+      "shortHash": "ce169412",
+      "date": "2026-11-26",
+      "subject": "fix: New badge only for entries that are actually new (#7463)",
+      "pages": [],
+      "addedCount": 0,
+      "removedCount": 0
+    },
+    {
+      "hash": "05305b2a5ae5efc8fe4624298d03984231a40c08",
+      "shortHash": "05305b2a",
+      "date": "2026-11-25",
+      "subject": "updated 12 pages",
+      "pages": [
+        "/ai",
+        "/developer-tools",
+        "/educational",
+        "/file-tools",
+        "/gaming-tools",
+        "/misc",
+        "/mobile",
+        "/non-english"
+      ],
+      "addedCount": 42,
+      "removedCount": 37
+    },
+    {
+      "hash": "5d5e9c9f2d45db499c457c9601cca956de23bb42",
+      "shortHash": "5d5e9c9f",
+      "date": "2026-11-26",
+      "subject": "chore: rotate streaming aggregators (FIFO)",
+      "pages": [
+        "/video"
+      ],
+      "addedCount": 8,
+      "removedCount": 8
+    },
+    {
+      "hash": "ea3d87b4733d7b296208c991e3573c3075ed8150",
+      "shortHash": "ea3d87b4",
+      "date": "2026-11-25",
+      "subject": "small fix",
+      "pages": [
+        "/video"
+      ],
+      "addedCount": 3,
+      "removedCount": 3
+    },
+    {
+      "hash": "58a6cfbe296b21ff29c74c76090206be4db1a5d2",
+      "shortHash": "58a6cfbe",
+      "date": "2026-11-25",
+      "subject": "small fix",
+      "pages": [
+        "/video"
+      ],
+      "addedCount": 3,
+      "removedCount": 3
+    },
+    {
+      "hash": "ce8a8d73cb393c5b341186980d6dfe5c2403b5b6",
+      "shortHash": "ce8a8d73",
+      "date": "2026-11-25",
+      "subject": "updated 18 pages",
+      "pages": [
+        "/ai",
+        "/audio",
+        "/developer-tools",
+        "/educational",
+        "/file-tools",
+        "/gaming-tools",
+        "/gaming",
+        "/image-tools"
+      ],
+      "addedCount": 176,
+      "removedCount": 192
+    },
+    {
+      "hash": "8e397f78fff4b40c622dd927acb0d46fc784a3fd",
+      "shortHash": "8e397f78",
+      "date": "2026-11-25",
+      "subject": "chore: rotate streaming aggregators (FIFO)",
+      "pages": [
+        "/video"
+      ],
+      "addedCount": 4,
+      "removedCount": 4
+    }
+  ],
+  "added": [
+    {
+      "title": "Metrolist",
+      "url": "https://metrolist.cc/",
+      "page": "/audio",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Garageband",
+      "url": "https://apps.apple.com/us/app/garageband/id682658836?mt=12",
+      "page": "/audio",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Qtractor",
+      "url": "https://qtractor.org/",
+      "page": "/audio",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Ensembles",
+      "url": "https://github.com/ensemblesaw/ensembles-app",
+      "page": "/audio",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Calf Studio Gear",
+      "url": "https://calf-studio-gear.org/",
+      "page": "/audio",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "yabridge",
+      "url": "https://github.com/robbert-vdh/yabridge",
+      "page": "/audio",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Secria Mail",
+      "url": "https://secria.me/mail/",
+      "page": "/internet-tools",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Atomic Mail",
+      "url": "https://atomicmail.io/",
+      "page": "/internet-tools",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "ScrollAnywhere",
+      "url": "https://addons.mozilla.org/addon/scroll_anywhere/",
+      "page": "/internet-tools",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Chrome",
+      "url": "https://chromewebstore.google.com/detail/scrollanywhere/jehmdpemhgfgjblpkilmeoafmkhbckhi",
+      "page": "/internet-tools",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Linux Audio Editors",
+      "url": "https://www.reddit.com/r/FREEMEDIAHECKYEAH/wiki/audio#wiki_.25B7_audio_editors",
+      "page": "/linux-macos",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Iris Gallery",
+      "url": "https://github.com/MohamadOday/iris-gallery",
+      "page": "/mobile",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "CircleToSearch",
+      "url": "https://github.com/AKS-Labs/CircleToSearch",
+      "page": "/mobile",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "DA Translator",
+      "url": "https://github.com/sakusaku3939/DA-Translator",
+      "page": "/mobile",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Moduels",
+      "url": "https://github.com/rukamori/ArchiveTuneModules",
+      "page": "/mobile",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "QuickBuds",
+      "url": "https://github.com/spizganed/QuickBuds",
+      "page": "/mobile",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Metrolist",
+      "url": "https://metrolist.cc/",
+      "page": "/mobile",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "1Waves",
+      "url": "http://1waves.gd/",
+      "page": "/non-english",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Android",
+      "url": "https://github.com/throneproj/ThroneForAndroid",
+      "page": "/privacy",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "2",
+      "url": "https://rivestream.st/manga",
+      "page": "/reading",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "3",
+      "url": "https://rivestream.pro/manga",
+      "page": "/reading",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "4",
+      "url": "https://rivestream.cz/manga",
+      "page": "/reading",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Uncanny X-Men",
+      "url": "https://uncannyxmen.net/",
+      "page": "/reading",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "EinzzTools",
+      "url": "https://einzzcookie.org/",
+      "page": "/video-tools",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "TokSave",
+      "url": "https://toksave.social/",
+      "page": "/video-tools",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "TikWM",
+      "url": "https://tikwm.com/originalDownloader.html",
+      "page": "/video-tools",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "111flix",
+      "url": "https://111flix.net/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "2",
+      "url": "https://rivestream.st/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "3",
+      "url": "https://rivestream.pro/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "4",
+      "url": "https://rivestream.cz/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Mirrors",
+      "url": "https://rentry.co/reeflix",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "frameXTV",
+      "url": "https://framextv.cc/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Basement",
+      "url": "https://basement.rest/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Discord",
+      "url": "https://discord.gg/EqbCFxS47q",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "StreamingUnity",
+      "url": "https://streamingunity.day/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "1Waves",
+      "url": "http://1waves.gd/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "AniCine",
+      "url": "https://anicine.live/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Flyflix",
+      "url": "https://flyflix.app/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Ani.pm",
+      "url": "https://anipm.pk/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "3",
+      "url": "https://ani.vg/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "4",
+      "url": "https://anipm.tv/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "2",
+      "url": "https://rivestream.st/kdrama",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "3",
+      "url": "https://rivestream.pro/kdrama",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "4",
+      "url": "https://rivestream.cz/kdrama",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Vidbox",
+      "url": "https://vidbox.wtf/asian-drama",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "2",
+      "url": "https://rivestream.st/iptv",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "3",
+      "url": "https://rivestream.pro/iptv",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "4",
+      "url": "https://rivestream.cz/iptv",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "FSL",
+      "url": "https://freestreams-live1j.pk/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "FCTV33",
+      "url": "https://www.fctv33go.beauty/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "F1 Live",
+      "url": "https://flive.cc.cd/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Shortlink Bypass",
+      "url": "https://greasyfork.org/scripts/593212",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "AIOStreams",
+      "url": "https://aiostreams.org/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Booster Tracker",
+      "url": "https://boostertracker.com/",
+      "page": "/educational",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "Awesome English",
+      "url": "https://github.com/yvoronoy/awesome-english",
+      "page": "/educational",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "ShredOS",
+      "url": "https://shredos.com/",
+      "page": "/file-tools",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "GitHub",
+      "url": "https://github.com/hxseven/Remove-Empty-Directories/",
+      "page": "/file-tools",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "RED+",
+      "url": "https://github.com/BookOfBeasts/Remove-Empty-Directories-Plus",
+      "page": "/file-tools",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "FixMyPDFs",
+      "url": "https://fixmypdfs.cc/",
+      "page": "/file-tools",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "Lapwerks",
+      "url": "https://lapwerks.com/",
+      "page": "/gaming-tools",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "OpenPsychometrics",
+      "url": "https://openpsychometrics.org/",
+      "page": "/misc",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "Telegram",
+      "url": "https://t.me/wmkeyboard",
+      "page": "/mobile",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "TwitchUnblock",
+      "url": "https://twitchunblock-web.pages.dev/",
+      "page": "/social-media-tools",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "Discord",
+      "url": "https://discord.gg/vS8uWRhHn",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "Matchora",
+      "url": "https://matchora.st/channels",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "Matchora",
+      "url": "https://matchora.st/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "HearHear",
+      "url": "https://hearhear.fm/",
+      "page": "/audio",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Late Night Tales",
+      "url": "https://www.mixcloud.com/LateNightTalesOfficial/",
+      "page": "/audio",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Source Code",
+      "url": "https://codeberg.org/litekin/wealth-visualized",
+      "page": "/educational",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "FrathWiki",
+      "url": "https://frathwiki.com/",
+      "page": "/educational",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Looker",
+      "url": "https://github.com/x7ssss/looker",
+      "page": "/file-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "BetterSteamTools",
+      "url": "https://github.com/madoiscool/BetterSteamTools",
+      "page": "/gaming-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "dummy-proof optimization",
+      "url": "https://rentry.co/dummyproofminecraftoptimizationguide",
+      "page": "/gaming-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "PitMaster",
+      "url": "https://pitmaster.cc/",
+      "page": "/gaming-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "GitHub",
+      "url": "https://github.com/wyziedevs/pitmaster",
+      "page": "/gaming-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Armory & Machine (Web)",
+      "url": "https://armory-machine.whipple.ninja/",
+      "page": "/gaming",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "SeaShore",
+      "url": "https://github.com/robaho/seashore",
+      "page": "/image-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "anyjxl",
+      "url": "https://anyjxl.com/",
+      "page": "/image-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "PicoShare",
+      "url": "https://codefloe.com/mtlynch/picoshare",
+      "page": "/image-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "DLSS5VKLayer",
+      "url": "https://github.com/bmitch87/DLSS5VKLayer",
+      "page": "/linux-macos",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Droidloom",
+      "url": "https://denialwm.org/droidloom",
+      "page": "/linux-macos",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "GitHub",
+      "url": "https://github.com/denialwm/droidloom",
+      "page": "/linux-macos",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Mouse Finder",
+      "url": "https://shapefinder.cc/",
+      "page": "/misc",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "TrollRecorder",
+      "url": "https://github.com/owngoal-dev/TrollRecorder",
+      "page": "/mobile",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "spanani Store",
+      "url": "https://github.com/spananide/spanani-store",
+      "page": "/mobile",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Voiranime",
+      "url": "https://voiranime.cx/",
+      "page": "/non-english",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "StreamingCommunity",
+      "url": "https://streamingcommunityz.mov/",
+      "page": "/non-english",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "AnimeGO",
+      "url": "https://animego.me/",
+      "page": "/non-english",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "2",
+      "url": "https://kkphim2.com/",
+      "page": "/non-english",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Telegram",
+      "url": "https://t.me/phimnguon",
+      "page": "/non-english",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Trạm Phim",
+      "url": "https://tramphim.beer/",
+      "page": "/non-english",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "4",
+      "url": "https://libgen.la/",
+      "page": "/reading",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Mirrors",
+      "url": "https://librarygenesis.net/",
+      "page": "/reading",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "2",
+      "url": "https://rentry.co/m2hkqhwb",
+      "page": "/reading",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Search Extension",
+      "url": "https://chromewebstore.google.com/detail/libgen-search/cbcehgllfaddbjidleabcdjpldlognad",
+      "page": "/reading",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Need Seeds",
+      "url": "https://phillm.net/libgen-seeds-needed.php",
+      "page": "/reading",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Backup",
+      "url": "https://redd.it/edwi9b",
+      "page": "/reading",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "2",
+      "url": "https://flystream.pk/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "2",
+      "url": "https://vivarium.cx/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "BingeBang",
+      "url": "https://bingebang.sx/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Kaizoku",
+      "url": "https://kaizoku.site/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Discord",
+      "url": "https://discord.com/invite/hrjuTa3CaH",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "PFlix",
+      "url": "https://pflix.net/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Tonitrus",
+      "url": "https://tonitrus.online/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "CineBros",
+      "url": "https://cinebros.net/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Discord",
+      "url": "https://discord.gg/gS2Q7umyP",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Aniwave",
+      "url": "https://aniwaves.tv/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "AniSnatch",
+      "url": "https://anisnatch.cz/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Way2Movies Anime",
+      "url": "https://anime.way2movies.vip/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "FalconStreams",
+      "url": "https://falconstreams.st/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "VIP Box Sports",
+      "url": "https://vipleague.li/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "2",
+      "url": "https://olympiclive.me/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "3",
+      "url": "https://fbstream.st/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "GitHub",
+      "url": "https://github.com/Gpower2/gMKVExtractGUI",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Dolphin Depot",
+      "url": "https://dolphindepot.org/",
+      "page": "/gaming-tools",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Waterfox",
+      "url": "https://www.waterfox.com/",
+      "page": "/internet-tools",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "GitHub",
+      "url": "https://github.com/BrowserWorks/waterfox",
+      "page": "/internet-tools",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "APKCombo",
+      "url": "https://apkcombo.com/",
+      "page": "/mobile",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Requests",
+      "url": "https://morphe-patches.software/requests",
+      "page": "/mobile",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Free Japanese Fonts",
+      "url": "https://www.freejapanesefont.com/",
+      "page": "/non-english",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Sofaflix",
+      "url": "https://vuonphim.com/",
+      "page": "/non-english",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Threads",
+      "url": "https://www.threads.com/@vuonphim_com",
+      "page": "/non-english",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Telegram",
+      "url": "https://t.me/sofaflixxx",
+      "page": "/non-english",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "StreamSports99",
+      "url": "https://streamsports99.is/live-tv",
+      "page": "/video",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    }
+  ],
+  "removed": [
+    {
+      "title": "VETUSWARE",
+      "url": "https://vetusware.com/",
+      "page": "/downloading",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "VETUSWARE",
+      "url": "https://vetusware.com/category/Games/",
+      "page": "/gaming",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Qtractor",
+      "url": "https://qtractor.org/",
+      "page": "/linux-macos",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Calf Studio Gear",
+      "url": "https://calf-studio-gear.org/",
+      "page": "/linux-macos",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Ensembles",
+      "url": "https://github.com/ensemblesaw/ensembles-app",
+      "page": "/linux-macos",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Garageband",
+      "url": "https://apps.apple.com/us/app/garageband/id682658836?mt=12",
+      "page": "/linux-macos",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "CircleToSearch",
+      "url": "https://f-droid.org/packages/com.akslabs.circletosearch/",
+      "page": "/mobile",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "DeepLAndroid",
+      "url": "https://github.com/sakusaku3939/DeepLAndroid",
+      "page": "/mobile",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Metrolist",
+      "url": "https://metrolist.meowery.eu/",
+      "page": "/mobile",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "1Shows",
+      "url": "http://1shows.org",
+      "page": "/non-english",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "2",
+      "url": "https://rivestream.ru/manga",
+      "page": "/reading",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "VETUSWARE",
+      "url": "https://vetusware.com/",
+      "page": "/system-tools",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Screen-Sharing",
+      "url": "https://share-your-screen.vercel.app/",
+      "page": "/video-tools",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "GitHub",
+      "url": "https://github.com/tonghohin/screen-sharing",
+      "page": "/video-tools",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Vidoza",
+      "url": "https://vidoza.net/",
+      "page": "/video-tools",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "67Movies",
+      "url": "https://67movies.st/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "2",
+      "url": "https://rivestream.ru/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "3",
+      "url": "https://rivestream.win/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "frameXTV",
+      "url": "https://framextv.xyz/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "StreamingUnity",
+      "url": "https://streamingunity.fun/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "1Shows",
+      "url": "http://1shows.org",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "AniCine",
+      "url": "https://anicine.sbs/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Flyflix",
+      "url": "https://flyflix.cc/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "3",
+      "url": "https://ume.to/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "2",
+      "url": "https://rivestream.ru/kdrama",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Discord",
+      "url": "https://discord.com/invite/6xJmJja8fV",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Vidbox",
+      "url": "https://vidbox.vc/asian-drama",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Watchott Live",
+      "url": "https://iptv.watchott.org/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "2",
+      "url": "https://rivestream.ru/iptv",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "FSL",
+      "url": "https://freestreams-live1h.pk/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "MySoccerPulse",
+      "url": "https://mysoccerpulse.com/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "F1 Live",
+      "url": "https://f1live.dpdns.org/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Warning",
+      "url": "https://github.com/fmhy/edit/blob/main/docs/.vitepress/notes/pahe-note.md",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "AIOStreams",
+      "url": "https://docs.aiostreams.viren070.me/apps/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "AIOStreams",
+      "url": "https://docs.aiostreams.viren070.me/",
+      "page": "/video",
+      "date": "2026-11-27",
+      "commit": "739c35d7"
+    },
+    {
+      "title": "Gitstar Ranking",
+      "url": "https://gitstar-ranking.com/",
+      "page": "/developer-tools",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "Marspedia",
+      "url": "https://marspedia.org/",
+      "page": "/educational",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "ExtractMetadata",
+      "url": "https://www.extractmetadata.com/",
+      "page": "/file-tools",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "ShredOS",
+      "url": "https://github.com/PartialVolume/shredos.x86_64",
+      "page": "/file-tools",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "TwitchUnblock",
+      "url": "https://test2-fawn-eta.vercel.app/",
+      "page": "/social-media-tools",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "FLIKER",
+      "url": "https://fliker.freebuff.app/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "Matchora",
+      "url": "https://matchora.to/channels",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "xyzstreams",
+      "url": "https://xyzstreams.st/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "Matchora",
+      "url": "https://matchora.to/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "05305b2a"
+    },
+    {
+      "title": "Fragments",
+      "url": "https://fragments.e2b.dev/",
+      "page": "/developer-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Discord",
+      "url": "https://discord.com/invite/U7KEcGErtQ",
+      "page": "/developer-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "GitHub",
+      "url": "https://github.com/e2b-dev",
+      "page": "/developer-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "UX Check",
+      "url": "https://chromewebstore.google.com/detail/ux-check/giekhiebdpmljgchjojblnekkcgpdobp",
+      "page": "/developer-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Source Code",
+      "url": "https://codeberg.org/litekin/pixel-wealth/",
+      "page": "/educational",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "YouDict",
+      "url": "https://youdict.co/",
+      "page": "/educational",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "PlayCSS",
+      "url": "https://playcss.app/",
+      "page": "/educational",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Download Bot",
+      "url": "https://github.com/gaowanliang/DownloadBot",
+      "page": "/file-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "videoutils",
+      "url": "https://www.videoutils.com/",
+      "page": "/file-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "OpenSteamTool",
+      "url": "https://github.com/OpenSteam001/OpenSteamTool",
+      "page": "/gaming-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Guide",
+      "url": "https://rentry.org/opensteamtoolguidefmhy",
+      "page": "/gaming-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "SiMPLE",
+      "url": "https://team-simple.org/forum/",
+      "page": "/gaming-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Discord",
+      "url": "https://discord.team-simple.org/",
+      "page": "/gaming-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "HoloISO",
+      "url": "https://github.com/HoloISO/releases",
+      "page": "/gaming-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Telegram",
+      "url": "https://t.me/HoloISO",
+      "page": "/gaming-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "3",
+      "url": "https://pkg.levimc.org/",
+      "page": "/gaming-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Rose",
+      "url": "https://github.com/Alban1911/Rose",
+      "page": "/gaming-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Dependencies",
+      "url": "https://github.com/LeagueToolkit/ltk-manager/releases",
+      "page": "/gaming-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Discord",
+      "url": "https://discord.com/invite/roseskins",
+      "page": "/gaming-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "HTML5 Blackjack",
+      "url": "https://www.html5blackjack.net/",
+      "page": "/gaming",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "MiniRoyale",
+      "url": "https://miniroyale.io/",
+      "page": "/gaming",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Music Guessr",
+      "url": "https://musicguessr.io/",
+      "page": "/gaming",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "SeaShore",
+      "url": "https://sourceforge.net/projects/seashore/",
+      "page": "/image-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "PicoShare",
+      "url": "https://github.com/mtlynch/picoshare",
+      "page": "/image-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "2",
+      "url": "https://rimswiki.xyz/",
+      "page": "/linux-macos",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "DLSS5VKLayer",
+      "url": "https://github.com/bmitch87/DLSS5VKLayerr",
+      "page": "/linux-macos",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Mobilizon",
+      "url": "https://joinmobilizon.org/",
+      "page": "/misc",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Amoled Backgrounds",
+      "url": "https://play.google.com/store/apps/details?id=com.droidheat.amoledbackgrounds",
+      "page": "/mobile",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Sav PDF Viewer Pro",
+      "url": "https://www.savpdfviewer.com",
+      "page": "/mobile",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "TrollRecorder",
+      "url": "https://github.com/Lessica/TrollRecorder",
+      "page": "/mobile",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Stigstream",
+      "url": "https://stigstream.ru/",
+      "page": "/non-english",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Voiranime",
+      "url": "https://voir-anime.to/",
+      "page": "/non-english",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "2",
+      "url": "https://tenies-online.best/",
+      "page": "/non-english",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "StreamingCommunity",
+      "url": "https://streamingcommunityz.photos/",
+      "page": "/non-english",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "rawfree",
+      "url": "https://rawfree.to/",
+      "page": "/non-english",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Mega1080",
+      "url": "https://www.mega1080.com/",
+      "page": "/non-english",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "librefutboltv",
+      "url": "https://futbol-libre.com.co/",
+      "page": "/non-english",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "2",
+      "url": "https://ver-peliculas-online.org/",
+      "page": "/non-english",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Tools",
+      "url": "https://www.reddit.com/r/FREEMEDIAHECKYEAH/wiki/storage#wiki_libgen_tools",
+      "page": "/reading",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Mirrors",
+      "url": "https://www.reddit.com/r/FREEMEDIAHECKYEAH/wiki/storage/#wiki_libgen_mirrors",
+      "page": "/reading",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "bManga",
+      "url": "https://bmanga.dedyn.io/",
+      "page": "/reading",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Playlist Randomizer",
+      "url": "https://playlist-randomizer.com/",
+      "page": "/social-media-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "ThumbnailDownloader",
+      "url": "https://www.thumbnaildownloader.art/",
+      "page": "/social-media-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Chrome",
+      "url": "https://chromewebstore.google.com/detail/youtube-captions-search/kimbeggjgnmckoikpckibeoaocafcpbg",
+      "page": "/social-media-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Chrome",
+      "url": "https://chromewebstore.google.com/detail/chirr-app/cmbconaimdngicdnbpjnjocbpkdpmfkg",
+      "page": "/social-media-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "2",
+      "url": "https://torrentproject2.net/",
+      "page": "/torrenting",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "LIII",
+      "url": "https://codecpack.co/download/LIII-BitTorrent-Client.html",
+      "page": "/torrenting",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Luluvdoo",
+      "url": "https://luluvdoo.com/",
+      "page": "/video-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "PseudoTV",
+      "url": "https://github.com/DEFENDORe/pseudotv",
+      "page": "/video-tools",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "2",
+      "url": "https://flixer.su/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "BingeBang",
+      "url": "https://bingebang.st/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "ONOFLIX",
+      "url": "https://onoflix.live/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Discord",
+      "url": "https://discord.gg/eEmGSZ98cP",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Snowstream",
+      "url": "https://snowstream.vercel.app/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Telegram",
+      "url": "https://t.me/snowstreamchat",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Aniwave",
+      "url": "https://aniwaves.ru/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "AniSnatch",
+      "url": "https://anisnatch.top/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "2",
+      "url": "https://kisskh.fr/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "2",
+      "url": "https://kisskh.or.at/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "FalconStreams",
+      "url": "https://falconstreams.app/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "2",
+      "url": "https://emmau680.driveraudiencej2zeu49.sbs/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "VIP Box Sports",
+      "url": "https://vipleague.me/home",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "2",
+      "url": "https://olympicweb.me/home",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "3",
+      "url": "https://fbstream.is/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "F1 Live",
+      "url": "https://flive.dpdns.org/",
+      "page": "/video",
+      "date": "2026-11-25",
+      "commit": "ce8a8d73"
+    },
+    {
+      "title": "Pack Generator",
+      "url": "https://output.com/products/pack-generator",
+      "page": "/ai",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "GithubLauncher",
+      "url": "https://github.com/SirDiabo/GithubLauncher",
+      "page": "/gaming",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Firefox",
+      "url": "https://addons.mozilla.org/en-US/firefox/addon/scroll_anywhere/",
+      "page": "/internet-tools",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Chrome",
+      "url": "https://chrome.google.com/webstore/detail/scrollanywhere/jehmdpemhgfgjblpkilmeoafmkhbckhi",
+      "page": "/internet-tools",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Consent-O-matic",
+      "url": "https://consentomatic.au.dk/",
+      "page": "/internet-tools",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "2",
+      "url": "https://github.com/cavi-au/Consent-O-Matic",
+      "page": "/internet-tools",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Wheel Decide",
+      "url": "https://wheeldecide.com/",
+      "page": "/misc",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Ultimate Wheel",
+      "url": "https://ultimatewheelspin.com/",
+      "page": "/misc",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Seal",
+      "url": "https://github.com/JunkFood02/Seal",
+      "page": "/mobile",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "SongSync",
+      "url": "https://github.com/Lambada10/SongSync",
+      "page": "/mobile",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Valenced",
+      "url": "https://valenced.app/",
+      "page": "/mobile",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Discord",
+      "url": "https://discord.com/invite/dtBTQHYSx4",
+      "page": "/mobile",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Fonts",
+      "url": "https://github.com/Rairof/Theme-Fonts",
+      "page": "/mobile",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "2",
+      "url": "https://github.com/Purple-EyeZ/Bunny-Fonts",
+      "page": "/mobile",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "GitHub",
+      "url": "https://github.com/Valenced",
+      "page": "/mobile",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Sofaflix",
+      "url": "https://sofaflix.rest/",
+      "page": "/non-english",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Telegram",
+      "url": "https://t.me/addlist/66uKS-YYSyZmM2M1",
+      "page": "/non-english",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Tram Phim",
+      "url": "https://tramphim.app/",
+      "page": "/non-english",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Telegram",
+      "url": "https://t.me/Adtramphim",
+      "page": "/non-english",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Searx Index",
+      "url": "https://www.startpage.com/sp/search?q=%22powered%20by%20Searx%22",
+      "page": "/storage",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "3",
+      "url": "https://streamwatch.pages.dev/",
+      "page": "/video",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "KissAsian.video",
+      "url": "https://kissasian.video/",
+      "page": "/video",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "StreamSports99",
+      "url": "https://sstreamsports99.is/live-tv",
+      "page": "/video",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "Status",
+      "url": "https://www.bintv.link/",
+      "page": "/video",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    },
+    {
+      "title": "2",
+      "url": "https://tap4sport.ci/",
+      "page": "/video",
+      "date": "2026-11-23",
+      "commit": "dd9cf3c5"
+    }
+  ]
+}
