@@ -6,6 +6,7 @@ import Announcement from './components/Announcement.vue'
 import Base64Dialog from './components/Base64Dialog.vue'
 import CriticalDialog from './components/CriticalDialog.vue'
 import DocLinkTools from './components/DocLinkTools.vue'
+import LiveWallpaperCanvas from './components/LiveWallpaperCanvas.vue'
 import MobileQuickBar from './components/MobileQuickBar.vue'
 import Sidebar from './components/SidebarCard.vue'
 import ThemeStudio from './components/ThemeStudio.vue'
@@ -312,6 +313,7 @@ onUnmounted(() => {
 
 <template>
   <div class="fmhy-wallpaper-backdrop" aria-hidden="true"></div>
+  <LiveWallpaperCanvas />
   <div class="fmhy-scroll-inset" aria-hidden="true"></div>
   <Layout>
     <template #sidebar-nav-after>

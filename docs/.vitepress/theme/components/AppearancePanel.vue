@@ -7,6 +7,7 @@ import {
   randomizeMirrorThemeAndFont,
   updateMirrorAppearance
 } from '../composables/mirrorAppearance'
+import { getAlternateMirrorInfo } from '../composables/mirrorLinkHealth'
 import { useTheme } from '../themes/themeHandler'
 import { revealThemeChange } from '../themes/themeTransition'
 import ColorPicker from './ColorPicker.vue'
@@ -54,6 +55,8 @@ const openStudio = () => {
   isStudioOpen.value = true
   emit('requestClose')
 }
+
+const mirrorTarget = () => getAlternateMirrorInfo()
 
 const selectMode = async (choice: ModeChoice, event: MouseEvent) => {
   event.stopPropagation()
@@ -149,6 +152,12 @@ const selectMode = async (choice: ModeChoice, event: MouseEvent) => {
       >
         🎲 Surprise Theme &amp; Font
       </button>
+      <a
+        :href="mirrorTarget().targetUrl"
+        class="appearance-studio-cta"
+      >
+        ⇄ {{ mirrorTarget().label }}
+      </a>
     </div>
   </div>
 </template>

@@ -376,8 +376,15 @@ import { isStudioOpen } from './composables/mirrorAppearance'`,
     )
     out = replaceOnce(
       out,
+      `import DocLinkTools from './components/DocLinkTools.vue'`,
+      `import DocLinkTools from './components/DocLinkTools.vue'
+import LiveWallpaperCanvas from './components/LiveWallpaperCanvas.vue'`,
+      'docs/.vitepress/theme/Layout.vue (live canvas import)'
+    )
+    out = replaceOnce(
+      out,
       `<template>\n  <div class="fmhy-scroll-inset"`,
-      `<template>\n  <div class="fmhy-wallpaper-backdrop" aria-hidden="true"></div>\n  <div class="fmhy-scroll-inset"`,
+      `<template>\n  <div class="fmhy-wallpaper-backdrop" aria-hidden="true"></div>\n  <LiveWallpaperCanvas />\n  <div class="fmhy-scroll-inset"`,
       'docs/.vitepress/theme/Layout.vue (backdrop)'
     )
     out = replaceOnce(

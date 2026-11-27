@@ -78,6 +78,53 @@ export function archiveTodayUrl(url: string): string {
   return `https://archive.ph/?run=1&url=${encodeURIComponent(url)}`
 }
 
+export function virusTotalLookupUrl(url: string): string {
+  try {
+    const host = new URL(url).hostname
+    return `https://www.virustotal.com/gui/search/${encodeURIComponent(host)}`
+  } catch {
+    return `https://www.virustotal.com/gui/search/${encodeURIComponent(url)}`
+  }
+}
+
+export function getAlternateMirrorInfo(
+  currentUrl?: string
+): { label: string; shortLabel: string; targetUrl: string } {
+  const githubBase = 'https://dreamtelnew-crypto.github.io/fmhy-live'
+  const vercelBase = 'https://fmhy-live.vercel.app'
+  const href =
+    currentUrl ??
+    (typeof window !== 'undefined' ? window.location.href : `${githubBase}/`)
+
+  try {
+    const parsed = new URL(href)
+    const isGithub = parsed.hostname.endsWith('github.io')
+    const stripRepoPrefix = parsed.pathname.startsWith('/fmhy-live')
+      ? parsed.pathname.slice('/fmhy-live'.length) || '/'
+      : parsed.pathname || '/'
+
+    if (isGithub) {
+      return {
+        label: 'Switch to Vercel Mirror',
+        shortLabel: 'Vercel',
+        targetUrl: `${vercelBase}${stripRepoPrefix}${parsed.search}${parsed.hash}`
+      }
+    }
+    const cleanPath = stripRepoPrefix === '/' ? '/' : stripRepoPrefix
+    return {
+      label: 'Switch to GitHub Pages',
+      shortLabel: 'GH Mirror',
+      targetUrl: `${githubBase}${cleanPath}${parsed.search}${parsed.hash}`
+    }
+  } catch {
+    return {
+      label: 'Switch to Vercel Mirror',
+      shortLabel: 'Vercel',
+      targetUrl: `${vercelBase}/`
+    }
+  }
+}
+
 export async function copyTextToClipboard(text: string): Promise<boolean> {
   if (typeof window === 'undefined') return false
   try {

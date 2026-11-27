@@ -9,6 +9,8 @@ import {
 } from '../themes/mirrorThemes'
 import { setMirrorThemeHook, useThemeHandler } from '../themes/themeHandler'
 
+export type AnimatedBgMode = 'none' | 'starfield' | 'bokeh' | 'matrix' | 'grid'
+
 export interface MirrorAppearanceSettings {
   mirrorThemeId: string
   fontBody: string
@@ -25,9 +27,25 @@ export interface MirrorAppearanceSettings {
   wallpaperOpacity: number
   wallpaperBlurPx: number
   customWallpaperUrl: string
+  animatedBg: AnimatedBgMode
+  animatedSpeed: number
+  autoScheduleEnabled: boolean
+  dayProfileId: string
+  nightProfileId: string
+}
+
+export interface MirrorProfile {
+  id: string
+  name: string
+  mode: DisplayMode
+  amoled: boolean
+  settings: Partial<MirrorAppearanceSettings>
+  builtin?: boolean
 }
 
 export const APPEARANCE_STORAGE_KEY = 'fmhy-mirror-appearance-v1'
+export const PROFILES_STORAGE_KEY = 'fmhy-mirror-profiles-v1'
+
 export const DEFAULT_APPEARANCE: MirrorAppearanceSettings = {
   mirrorThemeId: '',
   fontBody: '',
@@ -43,14 +61,119 @@ export const DEFAULT_APPEARANCE: MirrorAppearanceSettings = {
   wallpaperEnabled: true,
   wallpaperOpacity: 0.42,
   wallpaperBlurPx: 0,
-  customWallpaperUrl: ''
+  customWallpaperUrl: '',
+  animatedBg: 'none',
+  animatedSpeed: 1,
+  autoScheduleEnabled: false,
+  dayProfileId: 'builtin-study',
+  nightProfileId: 'builtin-oled'
 }
 
+export const BUILTIN_PROFILES: MirrorProfile[] = [
+  {
+    id: 'builtin-default',
+    name: 'Classic FMHY Default',
+    mode: 'light',
+    amoled: false,
+    builtin: true,
+    settings: { ...DEFAULT_APPEARANCE }
+  },
+  {
+    id: 'builtin-study',
+    name: 'High-Readability Day (Lexend)',
+    mode: 'light',
+    amoled: false,
+    builtin: true,
+    settings: {
+      mirrorThemeId: 'mt-0099',
+      fontBody: 'Lexend',
+      fontSizePx: 18,
+      lineHeight: 1.75,
+      letterSpacingEm: 0.01,
+      wallpaperEnabled: true,
+      wallpaperOpacity: 0.25,
+      animatedBg: 'none'
+    }
+  },
+  {
+    id: 'builtin-dyslexia',
+    name: 'Accessibility Comfort (Atkinson)',
+    mode: 'light',
+    amoled: false,
+    builtin: true,
+    settings: {
+      mirrorThemeId: 'mt-0429',
+      fontBody: 'Atkinson Hyperlegible',
+      fontSizePx: 19,
+      lineHeight: 1.85,
+      letterSpacingEm: 0.03,
+      wallpaperEnabled: true,
+      wallpaperOpacity: 0.2,
+      animatedBg: 'none'
+    }
+  },
+  {
+    id: 'builtin-sepia',
+    name: 'Warm Paper Study (Lora Serif)',
+    mode: 'light',
+    amoled: false,
+    builtin: true,
+    settings: {
+      mirrorThemeId: 'mt-0432',
+      fontBody: 'Lora',
+      fontSizePx: 18,
+      lineHeight: 1.75,
+      surfaceColor: '#f8f3e8',
+      textColor: '#2d241c',
+      brandColor: '#b45309',
+      wallpaperEnabled: true,
+      wallpaperOpacity: 0.22,
+      animatedBg: 'none'
+    }
+  },
+  {
+    id: 'builtin-oled',
+    name: 'OLED Midnight Matrix',
+    mode: 'dark',
+    amoled: true,
+    builtin: true,
+    settings: {
+      mirrorThemeId: 'mt-0158',
+      fontBody: 'Plus Jakarta Sans',
+      fontMono: 'JetBrains Mono',
+      fontSizePx: 16,
+      lineHeight: 1.65,
+      wallpaperEnabled: true,
+      wallpaperOpacity: 0.35,
+      animatedBg: 'matrix'
+    }
+  },
+  {
+    id: 'builtin-cyber',
+    name: 'Cyberpunk Neon Horizon',
+    mode: 'dark',
+    amoled: false,
+    builtin: true,
+    settings: {
+      mirrorThemeId: 'mt-0350',
+      fontBody: 'Space Grotesk',
+      fontMono: 'Fira Code',
+      fontSizePx: 16,
+      lineHeight: 1.65,
+      wallpaperEnabled: true,
+      wallpaperOpacity: 0.48,
+      animatedBg: 'grid'
+    }
+  }
+]
+
+export const customProfiles = ref<MirrorProfile[]>([])
 export const appearanceSettings = ref<MirrorAppearanceSettings>({
   ...DEFAULT_APPEARANCE
 })
 export const isStudioOpen = ref(false)
 export const appearanceReady = ref(false)
+let scheduleTimer: ReturnType<typeof setInterval> | null = null
 
 const inBrowser = typeof window !== 'undefined'
 
@@ -187,7 +310,107 @@ export function loadAppearanceSettings(force = false) {
   } catch {
     appearanceSettings.value = { ...DEFAULT_APPEARANCE }
   }
+  try {
+    const rawProfiles = localStorage.getItem(PROFILES_STORAGE_KEY)
+    if (rawProfiles) {
+      const parsed = JSON.parse(rawProfiles)
+      if (Array.isArray(parsed)) {
+        customProfiles.value = parsed.filter(
+          (item) =>
+            item &&
+            typeof item.id === 'string' &&
+            typeof item.name === 'string' &&
+            item.settings
+        )
+      }
+    }
+  } catch {
+    customProfiles.value = []
+  }
   appearanceReady.value = true
+}
+
+export function saveCustomProfiles() {
+  if (!inBrowser) return
+  try {
+    localStorage.setItem(
+      PROFILES_STORAGE_KEY,
+      JSON.stringify(customProfiles.value)
+    )
+  } catch {
+    // Ignore storage quota issues
+  }
+}
+
+export function getAllProfiles(): MirrorProfile[] {
+  loadAppearanceSettings()
+  return [...BUILTIN_PROFILES, ...customProfiles.value]
+}
+
+export function applyMirrorProfile(profile: MirrorProfile) {
+  loadAppearanceSettings()
+  const preservedSchedule = {
+    autoScheduleEnabled: appearanceSettings.value.autoScheduleEnabled,
+    dayProfileId: appearanceSettings.value.dayProfileId,
+    nightProfileId: appearanceSettings.value.nightProfileId
+  }
+  appearanceSettings.value = {
+    ...DEFAULT_APPEARANCE,
+    ...profile.settings,
+    ...preservedSchedule
+  }
+  saveAppearanceSettings()
+  useThemeHandler().setAppearance(profile.mode, profile.amoled)
+}
+
+export function saveCurrentAsProfile(name: string): MirrorProfile | null {
+  loadAppearanceSettings()
+  const cleanName = name.trim()
+  if (!cleanName) return null
+  const handler = useThemeHandler()
+  const state = handler.getState().value
+  const profile: MirrorProfile = {
+    id: `custom-${Date.now().toString(36)}`,
+    name: cleanName,
+    mode: state.currentMode,
+    amoled: handler.getAmoledEnabledRef().value,
+    settings: { ...appearanceSettings.value }
+  }
+  customProfiles.value.unshift(profile)
+  if (customProfiles.value.length > 8) {
+    customProfiles.value = customProfiles.value.slice(0, 8)
+  }
+  saveCustomProfiles()
+  return profile
+}
+
+export function deleteCustomProfile(id: string) {
+  customProfiles.value = customProfiles.value.filter((item) => item.id !== id)
+  saveCustomProfiles()
+}
+
+export function evaluateDayNightSchedule() {
+  if (!inBrowser) return
+  loadAppearanceSettings()
+  const cfg = appearanceSettings.value
+  if (!cfg.autoScheduleEnabled) return
+
+  const hour = new Date().getHours()
+  const isDaytime = hour >= 6 && hour < 19
+  const targetId = isDaytime ? cfg.dayProfileId : cfg.nightProfileId
+  const target = getAllProfiles().find((item) => item.id === targetId)
+  if (!target) return
+
+  const handler = useThemeHandler()
+  const curMode = handler.getState().value.currentMode
+  const curAmoled = handler.getAmoledEnabledRef().value
+  if (
+    curMode !== target.mode ||
+    curAmoled !== target.amoled ||
+    cfg.mirrorThemeId !== (target.settings.mirrorThemeId ?? '')
+  ) {
+    applyMirrorProfile(target)
+  }
 }
 
 export function saveAppearanceSettings() {
@@ -405,6 +628,11 @@ export function initMirrorAppearance() {
     applyMirrorCustomizations(mode, amoled)
   })
   applyMirrorCustomizations()
+  evaluateDayNightSchedule()
+  if (scheduleTimer) clearInterval(scheduleTimer)
+  scheduleTimer = setInterval(() => {
+    evaluateDayNightSchedule()
+  }, 60_000)
 }
 
 export function updateMirrorAppearance(
@@ -417,6 +645,9 @@ export function updateMirrorAppearance(
   }
   saveAppearanceSettings()
   useThemeHandler().applyTheme()
+  if (patch.autoScheduleEnabled) {
+    evaluateDayNightSchedule()
+  }
 }
 
 export function resetMirrorAppearance() {

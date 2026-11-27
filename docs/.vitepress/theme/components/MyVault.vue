@@ -4,6 +4,7 @@ import { withBase } from 'vitepress'
 import { computed, onMounted, ref } from 'vue'
 import {
   copyTextToClipboard,
+  getAlternateMirrorInfo,
   offlineProgress,
   warmOfflineCorePages,
   waybackSnapshotUrl
@@ -11,6 +12,7 @@ import {
 import {
   addCustomLink,
   applyVaultPayload,
+  clearVisitedUrls,
   createEncryptedNote,
   customLinks,
   decodeSyncToken,
@@ -18,6 +20,7 @@ import {
   deleteEncryptedNote,
   encodeSyncToken,
   encryptedNotes,
+  exportCompactSharePayload,
   exportVaultPayload,
   loadGistConfig,
   loadVault,
@@ -27,8 +30,10 @@ import {
   removeCustomLink,
   removePinnedUrl,
   saveGistConfig,
-  startpageBookmarks
+  startpageBookmarks,
+  visitedUrls
 } from '../composables/mirrorVault'
+import { generateQrSvg } from '../utils/mirrorQr'
 
 type TabId = 'pinned' | 'custom' | 'notes' | 'sync'
 
@@ -189,10 +194,28 @@ const confirmPendingSync = (mode: 'merge' | 'replace') => {
 }
 
 const buildShareUrl = () => {
-  const token = encodeSyncToken(exportVaultPayload())
+  const token = encodeSyncToken(exportCompactSharePayload())
   const base = `${window.location.origin}${withBase('/my-vault')}`
   return `${base}#sync=${encodeURIComponent(token)}`
 }
+
+const vaultQrInfo = computed(() => {
+  if (typeof window === 'undefined' || activeTab.value !== 'sync') {
+    return { uri: '', tooLarge: false, length: 0 }
+  }
+  const url = buildShareUrl()
+  const svg = generateQrSvg(url)
+  return {
+    uri: svg
+      ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+      : '',
+    tooLarge: !svg,
+    length: url.length
+  }
+})
+
+const alternateMirror = computed(() => getAlternateMirrorInfo())
+const visitedCount = computed(() => Object.keys(visitedUrls.value).length)
 
 const copyShareUrl = async () => {
   const url = buildShareUrl()
@@ -716,6 +739,22 @@ const handleGistPull = async () => {
           </label>
         </div>
 
+        <div v-if="vaultQrInfo.uri" class="vault-qr-box">
+          <img
+            :src="vaultQrInfo.uri"
+            alt="Scan QR code from your phone to sync Vault"
+          />
+          <div class="vault-meta">
+            Point your mobile camera here to import pinned links, notes &amp;
+            theme settings cleanly ({{ vaultQrInfo.length }} chars).
+          </div>
+        </div>
+        <p v-else-if="vaultQrInfo.tooLarge" class="vault-hint">
+          Vault backup ({{ vaultQrInfo.length }} chars) exceeds single-QR limit
+          — use <strong>Copy Sync Link</strong>, <strong>Download .json</strong>,
+          or <strong>Private GitHub Gist Sync</strong> below.
+        </p>
+
         <div class="vault-form-stack" style="margin-top: 12px">
           <textarea
             v-model="syncTokenInput"
@@ -739,6 +778,23 @@ const handleGistPull = async () => {
               Replace All
             </button>
           </div>
+        </div>
+      </div>
+
+      <div class="vault-form-card">
+        <h3>Visited Links &amp; Mirror Switcher</h3>
+        <div class="vault-btn-row">
+          <a :href="alternateMirror.targetUrl" class="vault-btn primary">
+            ⇄ {{ alternateMirror.label }}
+          </a>
+          <button
+            type="button"
+            class="vault-btn"
+            :disabled="visitedCount === 0"
+            @click="clearVisitedUrls()"
+          >
+            Clear Visited History ({{ visitedCount }})
+          </button>
         </div>
       </div>
 
@@ -853,6 +909,23 @@ const handleGistPull = async () => {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.vault-qr-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+}
+
+.vault-qr-box img {
+  width: 156px;
+  height: 156px;
+  border-radius: 8px;
 }
 
 .vault-form-card {

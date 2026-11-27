@@ -1,9 +1,14 @@
-import type { MirrorAppearanceSettings } from './mirrorAppearance'
+import type {
+  MirrorAppearanceSettings,
+  MirrorProfile
+} from './mirrorAppearance'
 import { ref } from 'vue'
 import {
   APPEARANCE_STORAGE_KEY,
   applyMirrorCustomizations,
-  loadAppearanceSettings
+  customProfiles,
+  loadAppearanceSettings,
+  PROFILES_STORAGE_KEY
 } from './mirrorAppearance'
 
 export interface PinnedLink {
@@ -50,6 +55,9 @@ export interface VaultExportPayload {
   customLinks: CustomLink[]
   encryptedNotes: EncryptedNote[]
   startpageBookmarks: StartpageBookmark[]
+  visitedUrls?: Record<string, string>
+  linkNotes?: Record<string, string>
+  customProfiles?: MirrorProfile[]
   appearance?: MirrorAppearanceSettings
 }
 
@@ -63,14 +71,32 @@ const PINNED_LINKS_KEY = 'fmhy-mirror-pinned-links'
 const CUSTOM_LINKS_KEY = 'fmhy-mirror-custom-links'
 const ENCRYPTED_NOTES_KEY = 'fmhy-mirror-encrypted-notes'
 const STARTPAGE_BOOKMARKS_KEY = 'customBookmarks'
+const VISITED_URLS_KEY = 'fmhy-mirror-visited-v1'
+const LINK_NOTES_KEY = 'fmhy-mirror-link-notes-v1'
 const GIST_CONFIG_KEY = 'fmhy-mirror-gist-config'
 const GIST_FILENAME = 'fmhy-mirror-vault.json'
 const PBKDF2_ITERATIONS = 120_000
+
+const TRACKING_QUERY_PARAMS = new Set([
+  'fbclid',
+  'gclid',
+  'gbraid',
+  'wbraid',
+  'mc_cid',
+  'mc_eid',
+  'igshid',
+  'si',
+  'ref',
+  'ref_src'
+])
 
 export const pinnedLinks = ref<PinnedLink[]>([])
 export const customLinks = ref<CustomLink[]>([])
 export const encryptedNotes = ref<EncryptedNote[]>([])
 export const startpageBookmarks = ref<StartpageBookmark[]>([])
+export const visitedUrls = ref<Record<string, string>>({})
+export const linkNotes = ref<Record<string, string>>({})
+export const hideVisitedLinks = ref(false)
 export const isVaultReady = ref(false)
 
 const inBrowser = typeof window !== 'undefined'
@@ -94,6 +120,24 @@ export function normalizeUrlKey(raw: string): string {
     parsed.hash = ''
     if (parsed.pathname !== '/') {
       parsed.pathname = parsed.pathname.replace(/\/+$/, '') || '/'
+    }
+    return parsed.toString()
+  } catch {
+    return trimmed
+  }
+}
+
+export function stripTrackingParams(raw: string): string {
+  const trimmed = raw.trim()
+  try {
+    const parsed = new URL(trimmed)
+    for (const key of [...parsed.searchParams.keys()]) {
+      if (
+        key.toLowerCase().startsWith('utm_') ||
+        TRACKING_QUERY_PARAMS.has(key.toLowerCase())
+      ) {
+        parsed.searchParams.delete(key)
+      }
     }
     return parsed.toString()
   } catch {
@@ -139,6 +183,8 @@ export function loadVault(force = false) {
   ).filter(
     (item) => item && typeof item.url === 'string' && isSafeUrl(item.url)
   )
+  visitedUrls.value = readJson<Record<string, string>>(VISITED_URLS_KEY, {})
+  linkNotes.value = readJson<Record<string, string>>(LINK_NOTES_KEY, {})
   isVaultReady.value = true
 }
 
@@ -147,6 +193,66 @@ function persistVault() {
   writeJson(CUSTOM_LINKS_KEY, customLinks.value)
   writeJson(ENCRYPTED_NOTES_KEY, encryptedNotes.value)
   writeJson(STARTPAGE_BOOKMARKS_KEY, startpageBookmarks.value)
+  writeJson(VISITED_URLS_KEY, visitedUrls.value)
+  writeJson(LINK_NOTES_KEY, linkNotes.value)
+}
+
+export function isVisitedUrl(url: string): boolean {
+  loadVault()
+  return Boolean(visitedUrls.value[normalizeUrlKey(url)])
+}
+
+export function markVisitedUrl(url: string) {
+  loadVault()
+  const key = normalizeUrlKey(url)
+  if (visitedUrls.value[key]) return
+  visitedUrls.value = {
+    ...visitedUrls.value,
+    [key]: new Date().toISOString()
+  }
+  writeJson(VISITED_URLS_KEY, visitedUrls.value)
+}
+
+export function toggleVisitedUrl(url: string): boolean {
+  loadVault()
+  const key = normalizeUrlKey(url)
+  if (visitedUrls.value[key]) {
+    const next = { ...visitedUrls.value }
+    delete next[key]
+    visitedUrls.value = next
+    writeJson(VISITED_URLS_KEY, visitedUrls.value)
+    return false
+  }
+  visitedUrls.value = {
+    ...visitedUrls.value,
+    [key]: new Date().toISOString()
+  }
+  writeJson(VISITED_URLS_KEY, visitedUrls.value)
+  return true
+}
+
+export function clearVisitedUrls() {
+  visitedUrls.value = {}
+  writeJson(VISITED_URLS_KEY, visitedUrls.value)
+}
+
+export function getLinkNote(url: string): string {
+  loadVault()
+  return linkNotes.value[normalizeUrlKey(url)] || ''
+}
+
+export function setLinkNote(url: string, note: string) {
+  loadVault()
+  const key = normalizeUrlKey(url)
+  const clean = note.trim().slice(0, 180)
+  const next = { ...linkNotes.value }
+  if (!clean) {
+    delete next[key]
+  } else {
+    next[key] = clean
+  }
+  linkNotes.value = next
+  writeJson(LINK_NOTES_KEY, linkNotes.value)
 }
 
 export function isPinnedUrl(url: string): boolean {
@@ -353,8 +459,25 @@ export function exportVaultPayload(): VaultExportPayload {
     customLinks: customLinks.value,
     encryptedNotes: encryptedNotes.value,
     startpageBookmarks: startpageBookmarks.value,
+    visitedUrls: visitedUrls.value,
+    linkNotes: linkNotes.value,
+    customProfiles: customProfiles.value,
     ...(storedAppearance ? { appearance: storedAppearance } : {})
   }
+}
+
+export function exportCompactSharePayload(): VaultExportPayload {
+  const full = exportVaultPayload()
+  if (
+    full.appearance?.customWallpaperUrl &&
+    full.appearance.customWallpaperUrl.startsWith('data:image/')
+  ) {
+    return {
+      ...full,
+      appearance: { ...full.appearance, customWallpaperUrl: '' }
+    }
+  }
+  return full
 }
 
 export function encodeSyncToken(payload: VaultExportPayload): string {
@@ -398,6 +521,15 @@ export function decodeSyncToken(rawToken: string): VaultExportPayload {
     ).filter(
       (item) => item && typeof item.url === 'string' && isSafeUrl(item.url)
     ),
+    ...(parsed.visitedUrls && typeof parsed.visitedUrls === 'object'
+      ? { visitedUrls: parsed.visitedUrls }
+      : {}),
+    ...(parsed.linkNotes && typeof parsed.linkNotes === 'object'
+      ? { linkNotes: parsed.linkNotes }
+      : {}),
+    ...(Array.isArray(parsed.customProfiles)
+      ? { customProfiles: parsed.customProfiles }
+      : {}),
     ...(parsed.appearance && typeof parsed.appearance === 'object'
       ? { appearance: parsed.appearance }
       : {})
@@ -414,13 +546,34 @@ export function applyVaultPayload(
     loadAppearanceSettings(true)
     applyMirrorCustomizations()
   }
+  if (Array.isArray(payload.customProfiles)) {
+    const merged =
+      mode === 'replace'
+        ? payload.customProfiles
+        : [
+            ...customProfiles.value,
+            ...payload.customProfiles.filter(
+              (np) => !customProfiles.value.some((ep) => ep.id === np.id)
+            )
+          ]
+    customProfiles.value = merged.slice(0, 8)
+    writeJson(PROFILES_STORAGE_KEY, customProfiles.value)
+  }
   if (mode === 'replace') {
     pinnedLinks.value = [...payload.pinnedLinks]
     customLinks.value = [...payload.customLinks]
     encryptedNotes.value = [...payload.encryptedNotes]
     startpageBookmarks.value = [...payload.startpageBookmarks]
+    visitedUrls.value = { ...(payload.visitedUrls ?? {}) }
+    linkNotes.value = { ...(payload.linkNotes ?? {}) }
     persistVault()
     return
+  }
+  if (payload.visitedUrls && typeof payload.visitedUrls === 'object') {
+    visitedUrls.value = { ...visitedUrls.value, ...payload.visitedUrls }
+  }
+  if (payload.linkNotes && typeof payload.linkNotes === 'object') {
+    linkNotes.value = { ...linkNotes.value, ...payload.linkNotes }
   }
 
   const seenPinned = new Set(

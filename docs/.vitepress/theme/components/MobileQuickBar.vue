@@ -3,6 +3,7 @@ import { useWindowScroll } from '@vueuse/core'
 import { useData, useRoute, useRouter, withBase } from 'vitepress'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { isStudioOpen } from '../composables/mirrorAppearance'
+import { getAlternateMirrorInfo } from '../composables/mirrorLinkHealth'
 import { loadVault, pinnedLinks } from '../composables/mirrorVault'
 
 const { frontmatter } = useData()
@@ -75,8 +76,15 @@ const goTo = (path: string) => {
   router.go(withBase(path))
 }
 
+const alternateMirror = computed(() => getAlternateMirrorInfo())
+
 const scrollToTop = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+const switchMirror = () => {
+  const target = alternateMirror.value.targetUrl
+  if (target) window.location.href = target
 }
 </script>
 
@@ -159,6 +167,16 @@ const scrollToTop = () => {
       </span>
       <span>{{ isOnline ? 'Updates' : 'Offline' }}</span>
     </button>
+
+    <button
+      type="button"
+      class="fmhy-qbar-btn"
+      :title="alternateMirror.label"
+      @click="switchMirror"
+    >
+      <span class="i-lucide:arrow-right-left text-lg" aria-hidden="true" />
+      <span>{{ alternateMirror.shortLabel }}</span>
+    </button>
   </nav>
 </template>
 
@@ -170,7 +188,7 @@ const scrollToTop = () => {
   bottom: 0;
   z-index: 45;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   align-items: center;
   gap: 2px;
   padding: 6px 6px max(6px, env(safe-area-inset-bottom));

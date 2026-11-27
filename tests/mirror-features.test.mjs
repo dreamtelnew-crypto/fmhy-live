@@ -14,6 +14,10 @@ import {
   resolveMirrorThemeColors
 } from '../docs/.vitepress/theme/themes/mirrorThemes.ts'
 import {
+  generateQrMatrix,
+  generateQrSvg
+} from '../docs/.vitepress/theme/utils/mirrorQr.ts'
+import {
   extractBulletLinks,
   generateMirrorUpdates
 } from '../scripts/generate-mirror-updates.mjs'
@@ -113,6 +117,38 @@ describe('mirror custom pages and config invariants', () => {
 
     const resolved = resolveMirrorThemeColors(themes[0], 'dark', false)
     assert.equal(resolved.brand1.startsWith('hsl('), true)
+  })
+
+  test('encodes QR matrices with intact finders, timing lines, and format copies', () => {
+    const shortQr = generateQrMatrix('https://dreamtelnew-crypto.github.io/fmhy-live/')
+    assert.ok(shortQr)
+    assert.equal(shortQr.size, shortQr.version * 4 + 17)
+    // Dark module & finder centers
+    assert.equal(shortQr.modules[(shortQr.size - 8) * shortQr.size + 8], 1)
+    assert.equal(shortQr.modules[3 * shortQr.size + 3], 1)
+    assert.equal(shortQr.modules[3 * shortQr.size + (shortQr.size - 4)], 1)
+    assert.equal(shortQr.modules[(shortQr.size - 4) * shortQr.size + 3], 1)
+    // Timing lines preserved across row 6 / col 6 (including bits adjacent to format strips)
+    for (let i = 8; i < shortQr.size - 8; i++) {
+      assert.equal(shortQr.modules[6 * shortQr.size + i], i % 2 === 0 ? 1 : 0)
+      assert.equal(shortQr.modules[i * shortQr.size + 6], i % 2 === 0 ? 1 : 0)
+    }
+    // Format Copies 1 and 2 match bitwise around finders
+    for (let i = 0; i < 15; i++) {
+      const r1 = i < 6 ? i : i < 8 ? i + 1 : 8
+      const c1 = i < 8 ? 8 : i === 8 ? 7 : 14 - i
+      const r2 = i < 8 ? 8 : shortQr.size + 7 - i
+      const c2 = i < 8 ? shortQr.size - 1 - i : 8
+      assert.equal(
+        shortQr.modules[r1 * shortQr.size + c1],
+        shortQr.modules[r2 * shortQr.size + c2],
+        `Format bit mismatch at index ${i}`
+      )
+    }
+
+    const longPayload = `https://dreamtelnew-crypto.github.io/fmhy-live/my-vault#sync=${'a'.repeat(420)}`
+    const svg = generateQrSvg(longPayload)
+    assert.ok(svg && svg.startsWith('<svg') && svg.includes('<path'))
   })
 
   test('manifest.json and vercel.json keep valid subpath-safe settings', () => {

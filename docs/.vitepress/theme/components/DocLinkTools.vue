@@ -1,21 +1,31 @@
 <script setup lang="ts">
 import { useRoute } from 'vitepress'
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   archiveTodayUrl,
   copyTextToClipboard,
   ensureLinkHealthLoaded,
   getLinkHealth,
   linkHealthMap,
+  virusTotalLookupUrl,
   waybackSnapshotUrl
 } from '../composables/mirrorLinkHealth'
 import {
+  getLinkNote,
   isPinnedUrl,
+  isVisitedUrl,
+  linkNotes,
   loadVault,
+  markVisitedUrl,
   normalizeUrlKey,
   pinnedLinks,
-  togglePinLink
+  setLinkNote,
+  stripTrackingParams,
+  togglePinLink,
+  toggleVisitedUrl,
+  visitedUrls
 } from '../composables/mirrorVault'
+import { generateQrSvg } from '../utils/mirrorQr'
 
 interface ActivePopover {
   url: string
@@ -30,8 +40,16 @@ interface ActivePopover {
 
 const route = useRoute()
 const active = ref<ActivePopover | null>(null)
-const copiedUrl = ref(false)
+const copiedState = ref<'' | 'direct' | 'clean'>('')
+const showQrInPopover = ref(false)
+const noteDraft = ref('')
 let enhanceToken = 0
+
+const activeQrUri = computed(() => {
+  if (!active.value || !showQrInPopover.value) return ''
+  const svg = generateQrSvg(stripTrackingParams(active.value.url))
+  return svg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` : ''
+})
 
 function resolveSectionTitle(li: HTMLElement): string {
   const docRoot = li.closest('.vp-doc')
@@ -76,6 +94,26 @@ function updatePinButtonsInDom() {
     btn.setAttribute('aria-pressed', String(pinned))
     btn.title = pinned ? 'Pinned in My Vault' : 'Pin to My Vault'
     btn.textContent = pinned ? '★' : '☆'
+
+    const li = btn.closest<HTMLElement>('li')
+    if (li) {
+      li.classList.toggle('fmhy-li-visited', isVisitedUrl(url))
+    }
+
+    const wrap = btn.closest<HTMLElement>('.fmhy-item-tools')
+    if (wrap) {
+      const existingPill = wrap.querySelector<HTMLElement>('.fmhy-note-pill')
+      const note = getLinkNote(url)
+      if (note) {
+        const pill = existingPill ?? document.createElement('span')
+        pill.className = 'fmhy-note-pill'
+        pill.title = note
+        pill.textContent = `📝 ${note.length > 22 ? `${note.slice(0, 22)}…` : note}`
+        if (!existingPill) wrap.appendChild(pill)
+      } else {
+        existingPill?.remove()
+      }
+    }
   }
 }
 
@@ -125,9 +163,21 @@ function decorateChunk(items: HTMLElement[], startIdx: number, token: number) {
     moreBtn.dataset.fmhyMoreUrl = url
     moreBtn.dataset.fmhyTitle = title
     moreBtn.dataset.fmhyPage = page
-    moreBtn.title = 'Link options (Copy / Wayback / Archive)'
+    moreBtn.title = 'Link options (Copy Clean / QR / Note / Archive)'
     moreBtn.textContent = '⋯'
     wrap.appendChild(moreBtn)
+
+    if (isVisitedUrl(url)) {
+      li.classList.add('fmhy-li-visited')
+    }
+    const existingNote = getLinkNote(url)
+    if (existingNote) {
+      const pill = document.createElement('span')
+      pill.className = 'fmhy-note-pill'
+      pill.title = existingNote
+      pill.textContent = `📝 ${existingNote.length > 22 ? `${existingNote.slice(0, 22)}…` : existingNote}`
+      wrap.appendChild(pill)
+    }
 
     // Place cleanly before nested sub-lists if present, otherwise at end of item.
     const nestedList = li.querySelector(':scope > ul, :scope > ol')
@@ -193,13 +243,15 @@ const handleDocumentClick = (e: MouseEvent) => {
     const rect = moreBtn.getBoundingClientRect()
     const li = moreBtn.closest<HTMLElement>('li')
     const health = getLinkHealth(url)
-    copiedUrl.value = false
-    const popWidth = 236
+    copiedState.value = ''
+    showQrInPopover.value = false
+    noteDraft.value = getLinkNote(url)
+    const popWidth = 264
     const left = Math.max(
       12,
       Math.min(rect.right - popWidth, window.innerWidth - popWidth - 12)
     )
-    const top = Math.min(rect.bottom + 6, window.innerHeight - 230)
+    const top = Math.max(12, Math.min(rect.bottom + 6, window.innerHeight - 360))
     active.value = {
       url,
       title: moreBtn.dataset.fmhyTitle || url,
@@ -213,6 +265,17 @@ const handleDocumentClick = (e: MouseEvent) => {
     return
   }
 
+  // Record visited status when clicking an external FMHY item link
+  const externalAnchor = target.closest<HTMLAnchorElement>('.vp-doc li a[href]')
+  if (
+    externalAnchor &&
+    /^https?:\/\//i.test(externalAnchor.href) &&
+    !externalAnchor.closest('.fmhy-item-tools')
+  ) {
+    markVisitedUrl(externalAnchor.href)
+    externalAnchor.closest('li')?.classList.add('fmhy-li-visited')
+  }
+
   if (active.value && !target.closest('.fmhy-link-popover')) {
     active.value = null
   }
@@ -222,15 +285,28 @@ const handleKeyDown = (e: KeyboardEvent) => {
   if (e.key === 'Escape') active.value = null
 }
 
-const copyActiveUrl = async () => {
+const copyActiveUrl = async (clean = false) => {
   if (!active.value) return
-  const ok = await copyTextToClipboard(active.value.url)
-  copiedUrl.value = ok
+  const payload = clean ? stripTrackingParams(active.value.url) : active.value.url
+  const ok = await copyTextToClipboard(payload)
   if (ok) {
+    copiedState.value = clean ? 'clean' : 'direct'
     setTimeout(() => {
-      copiedUrl.value = false
+      copiedState.value = ''
     }, 1500)
   }
+}
+
+const saveActiveNote = () => {
+  if (!active.value) return
+  setLinkNote(active.value.url, noteDraft.value)
+  updatePinButtonsInDom()
+}
+
+const toggleActiveVisited = () => {
+  if (!active.value) return
+  toggleVisitedUrl(active.value.url)
+  updatePinButtonsInDom()
 }
 
 const toggleActivePin = () => {
@@ -247,7 +323,11 @@ watch(
 )
 
 watch(
-  () => pinnedLinks.value.length,
+  () => [
+    pinnedLinks.value.length,
+    Object.keys(visitedUrls.value).length,
+    Object.keys(linkNotes.value).length
+  ],
   () => {
     updatePinButtonsInDom()
   }
@@ -308,10 +388,69 @@ onBeforeUnmount(() => {
         </span>
       </button>
 
-      <button type="button" class="fmhy-pop-item" @click="copyActiveUrl">
-        <span class="i-lucide:copy text-sm" aria-hidden="true" />
-        <span>{{ copiedUrl ? 'Copied URL!' : 'Copy Direct URL' }}</span>
+      <button type="button" class="fmhy-pop-item" @click="copyActiveUrl(true)">
+        <span class="i-lucide:sparkles text-sm" aria-hidden="true" />
+        <span>
+          {{
+            copiedState === 'clean'
+              ? 'Copied Clean URL!'
+              : 'Copy Clean URL (No Trackers)'
+          }}
+        </span>
       </button>
+
+      <button type="button" class="fmhy-pop-item" @click="copyActiveUrl(false)">
+        <span class="i-lucide:copy text-sm" aria-hidden="true" />
+        <span>
+          {{ copiedState === 'direct' ? 'Copied URL!' : 'Copy Direct URL' }}
+        </span>
+      </button>
+
+      <button
+        type="button"
+        class="fmhy-pop-item"
+        @click="showQrInPopover = !showQrInPopover"
+      >
+        <span class="i-lucide:qr-code text-sm" aria-hidden="true" />
+        <span>
+          {{ showQrInPopover ? 'Hide QR Code' : 'Scan QR (Open on Phone)' }}
+        </span>
+      </button>
+
+      <div v-if="showQrInPopover && activeQrUri" class="fmhy-pop-qr">
+        <img :src="activeQrUri" alt="QR Code for link" />
+      </div>
+
+      <button type="button" class="fmhy-pop-item" @click="toggleActiveVisited">
+        <span class="i-lucide:check-circle text-sm" aria-hidden="true" />
+        <span>
+          {{
+            isVisitedUrl(active.url) ? 'Unmark Visited' : 'Mark as Visited'
+          }}
+        </span>
+      </button>
+
+      <div class="fmhy-pop-note">
+        <input
+          v-model="noteDraft"
+          type="text"
+          maxlength="180"
+          placeholder="Personal note (e.g. needs VPN)…"
+          @keyup.enter="saveActiveNote"
+        />
+        <button type="button" @click="saveActiveNote">Save</button>
+      </div>
+
+      <a
+        :href="virusTotalLookupUrl(active.url)"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="fmhy-pop-item"
+        @click="active = null"
+      >
+        <span class="i-lucide:shield-alert text-sm" aria-hidden="true" />
+        <span>VirusTotal / Domain Info</span>
+      </a>
 
       <a
         :href="waybackSnapshotUrl(active.url)"
@@ -400,12 +539,69 @@ onBeforeUnmount(() => {
 .fmhy-link-popover {
   position: fixed;
   z-index: 80;
-  width: 236px;
+  width: 264px;
+  max-height: 82vh;
+  overflow-y: auto;
   padding: 8px;
   border-radius: 12px;
   border: 1px solid var(--vp-c-divider);
   background: var(--vp-c-bg-elv);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+}
+
+.fmhy-pop-qr {
+  display: flex;
+  justify-content: center;
+  padding: 6px;
+}
+
+.fmhy-pop-qr img {
+  width: 148px;
+  height: 148px;
+  border-radius: 8px;
+}
+
+.fmhy-pop-note {
+  display: flex;
+  gap: 4px;
+  padding: 6px 4px;
+}
+
+.fmhy-pop-note input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font-size: 12px;
+}
+
+.fmhy-pop-note button {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-brand-1);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fmhy-note-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+}
+
+.vp-doc li.fmhy-li-visited > a:first-of-type {
+  opacity: 0.62;
+  text-decoration-style: dotted;
 }
 
 .fmhy-pop-title {

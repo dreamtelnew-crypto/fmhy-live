@@ -5,10 +5,17 @@ import type { DisplayMode } from '../themes/types'
 import { useData } from 'vitepress'
 import { computed, onMounted, ref } from 'vue'
 import {
+  type AnimatedBgMode,
   appearanceSettings,
+  applyMirrorProfile,
+  BUILTIN_PROFILES,
+  customProfiles,
+  deleteCustomProfile,
+  getAllProfiles,
   loadAppearanceSettings,
   randomizeMirrorThemeAndFont,
   resetMirrorAppearance,
+  saveCurrentAsProfile,
   updateMirrorAppearance
 } from '../composables/mirrorAppearance'
 import { copyTextToClipboard } from '../composables/mirrorLinkHealth'
@@ -31,8 +38,25 @@ withDefaults(defineProps<{ embedded?: boolean }>(), {
 
 const emit = defineEmits<{ close: [] }>()
 
-type StudioTab = 'themes' | 'fonts' | 'colors' | 'wallpaper'
+type StudioTab = 'themes' | 'fonts' | 'colors' | 'wallpaper' | 'profiles'
 const activeTab = ref<StudioTab>('themes')
+const profileNameDraft = ref('')
+
+const ANIMATED_BG_OPTIONS: { id: AnimatedBgMode; label: string }[] = [
+  { id: 'none', label: 'Off (Static)' },
+  { id: 'starfield', label: 'Drifting Starfield' },
+  { id: 'bokeh', label: 'Floating Bokeh' },
+  { id: 'matrix', label: 'Matrix Rain' },
+  { id: 'grid', label: 'Synthwave Horizon Grid' }
+]
+
+const handleSaveProfile = () => {
+  if (!profileNameDraft.value.trim()) return
+  saveCurrentAsProfile(profileNameDraft.value)
+  profileNameDraft.value = ''
+}
+
+const allProfiles = computed(() => getAllProfiles())
 
 const { mode, amoledEnabled, setAppearance } = useTheme()
 const { isDark } = useData()
@@ -373,6 +397,14 @@ const copyCurrentConfig = async () => {
         @click="activeTab = 'wallpaper'"
       >
         🖼️ Wallpaper
+      </button>
+      <button
+        type="button"
+        class="studio-tab"
+        :class="{ active: activeTab === 'profiles' }"
+        @click="activeTab = 'profiles'"
+      >
+        ✨ Profiles &amp; Auto
       </button>
     </div>
 
@@ -944,6 +976,184 @@ const copyCurrentConfig = async () => {
           <p v-if="wpError" class="studio-error">{{ wpError }}</p>
         </div>
       </div>
+
+      <div class="studio-panel-card">
+        <h3>Live Animated Backdrop Overlay</h3>
+        <div class="studio-btn-row">
+          <button
+            v-for="opt in ANIMATED_BG_OPTIONS"
+            :key="opt.id"
+            type="button"
+            class="studio-pill-btn"
+            :class="{ active: appearanceSettings.animatedBg === opt.id }"
+            @click="
+              updateMirrorAppearance({
+                animatedBg: opt.id,
+                wallpaperEnabled: true
+              })
+            "
+          >
+            {{ opt.label }}
+          </button>
+        </div>
+
+        <div
+          v-if="appearanceSettings.animatedBg !== 'none'"
+          class="studio-slider-row"
+        >
+          <label>
+            Animation Speed:
+            <strong>{{ appearanceSettings.animatedSpeed.toFixed(1) }}x</strong>
+          </label>
+          <input
+            type="range"
+            min="0.4"
+            max="2"
+            step="0.2"
+            :value="appearanceSettings.animatedSpeed"
+            @input="
+              updateMirrorAppearance({
+                animatedSpeed: Number(($event.target as HTMLInputElement).value)
+              })
+            "
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: Saved Profiles & Auto Day/Night Schedule -->
+    <div v-if="activeTab === 'profiles'" class="studio-body">
+      <div class="studio-panel-card">
+        <h3>Built-in Comfort &amp; Accessibility Presets</h3>
+        <div class="studio-profile-grid">
+          <button
+            v-for="prof in BUILTIN_PROFILES"
+            :key="prof.id"
+            type="button"
+            class="studio-profile-card"
+            @click="applyMirrorProfile(prof)"
+          >
+            <strong>{{ prof.name }}</strong>
+            <span class="studio-meta">
+              {{ prof.mode.toUpperCase()
+              }}{{ prof.amoled ? ' AMOLED' : '' }} ·
+              {{ prof.settings.fontBody || 'Default' }} ·
+              {{ prof.settings.fontSizePx ?? 16 }}px
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="studio-panel-card">
+        <h3>Custom Saved Slots ({{ customProfiles.length }}/8)</h3>
+        <div class="studio-color-inputs">
+          <input
+            v-model="profileNameDraft"
+            type="text"
+            class="studio-input"
+            placeholder="Name current look (e.g. Late Night Stream)…"
+            @keyup.enter="handleSaveProfile"
+          />
+          <button
+            type="button"
+            class="studio-btn primary small"
+            @click="handleSaveProfile"
+          >
+            Save Slot
+          </button>
+        </div>
+
+        <p v-if="customProfiles.length === 0" class="studio-meta">
+          No custom slots saved yet. Customize a theme/font and save it above for
+          1-tap switching.
+        </p>
+
+        <div v-else class="studio-profile-grid">
+          <div
+            v-for="prof in customProfiles"
+            :key="prof.id"
+            class="studio-profile-card custom"
+          >
+            <button
+              type="button"
+              class="studio-profile-apply"
+              @click="applyMirrorProfile(prof)"
+            >
+              <strong>{{ prof.name }}</strong>
+              <span class="studio-meta">
+                {{ prof.mode }} · {{ prof.settings.fontBody || 'Default' }} ·
+                {{ prof.settings.fontSizePx ?? 16 }}px
+              </span>
+            </button>
+            <button
+              type="button"
+              class="studio-btn small"
+              @click="deleteCustomProfile(prof.id)"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-panel-card">
+        <h3>Automatic Day / Night Schedule (06:00 ↔ 19:00)</h3>
+        <label class="studio-checkbox">
+          <input
+            type="checkbox"
+            :checked="appearanceSettings.autoScheduleEnabled"
+            @change="
+              updateMirrorAppearance({
+                autoScheduleEnabled: ($event.target as HTMLInputElement).checked
+              })
+            "
+          />
+          <span>Auto-switch between Day and Night profiles by time of day</span>
+        </label>
+
+        <div class="studio-filters">
+          <div>
+            <span class="studio-meta">Daytime Profile (06:00–18:59)</span>
+            <select
+              class="studio-select"
+              :value="appearanceSettings.dayProfileId"
+              @change="
+                updateMirrorAppearance({
+                  dayProfileId: ($event.target as HTMLSelectElement).value
+                })
+              "
+            >
+              <option
+                v-for="prof in allProfiles"
+                :key="prof.id"
+                :value="prof.id"
+              >
+                {{ prof.name }}
+              </option>
+            </select>
+          </div>
+          <div>
+            <span class="studio-meta">Nighttime Profile (19:00–05:59)</span>
+            <select
+              class="studio-select"
+              :value="appearanceSettings.nightProfileId"
+              @change="
+                updateMirrorAppearance({
+                  nightProfileId: ($event.target as HTMLSelectElement).value
+                })
+              "
+            >
+              <option
+                v-for="prof in allProfiles"
+                :key="prof.id"
+                :value="prof.id"
+              >
+                {{ prof.name }}
+              </option>
+            </select>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -1335,5 +1545,49 @@ const copyCurrentConfig = async () => {
   margin: 0;
   font-size: 12px;
   color: #ef4444;
+}
+
+.studio-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.studio-profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  text-align: left;
+  cursor: pointer;
+}
+
+.studio-profile-card:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+.studio-profile-card.custom {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: default;
+}
+
+.studio-profile-apply {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
 }
 </style>
