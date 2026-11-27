@@ -285,6 +285,111 @@ updateFile('.github/workflows/deploy-api.yml', (text) => {
   )
 })
 
+// 9. Harden semantic indexing on low-core CI containers (avoid Worker hang, add exit handler + progress)
+updateFile('docs/.vitepress/hooks/semantic.ts', (text) => {
+  if (text.includes('Semantic worker exited unexpectedly')) return text
+  return replaceOnce(
+    text,
+    `async function embedAll(texts: string[]): Promise<Float32Array> {
+  const out = new Float32Array(texts.length * SEMANTIC_DIMS)
+  const batches: number[] = []
+  for (let i = 0; i < texts.length; i += BATCH_SIZE) batches.push(i)
+  const threads = Math.max(
+    1,
+    Math.min(os.availableParallelism() - 1, batches.length)
+  )
+  const workers = Array.from(
+    { length: threads },
+    () => new Worker(new URL('./semantic-worker.mjs', import.meta.url))
+  )
+  try {
+    await Promise.all(
+      workers.map(async (worker) => {
+        for (let start = batches.shift(); start !== undefined;) {
+          const texts_ = texts.slice(start, start + BATCH_SIZE)
+          const vectors = await new Promise<Float32Array>((resolve, reject) => {
+            worker.once('message', ({ out }) => resolve(out))
+            worker.once('error', reject)
+            worker.postMessage({ id: start, texts: texts_ })
+          })
+          worker.removeAllListeners('error')
+          out.set(vectors, start * SEMANTIC_DIMS)
+          start = batches.shift()
+        }
+      })
+    )
+  } finally {
+    await Promise.all(workers.map((w) => w.terminate()))
+  }
+  return out
+}`,
+    `async function embedAll(texts: string[]): Promise<Float32Array> {
+  const out = new Float32Array(texts.length * SEMANTIC_DIMS)
+  const batches: number[] = []
+  for (let i = 0; i < texts.length; i += BATCH_SIZE) batches.push(i)
+  const threads = Math.max(
+    1,
+    Math.min(os.availableParallelism() - 1, batches.length)
+  )
+  if (threads === 1) {
+    const { embed } = await import('@ternlight/base')
+    let done = 0
+    for (const start of batches) {
+      const slice = texts.slice(start, start + BATCH_SIZE)
+      slice.forEach((text, i) => out.set(embed(text), (start + i) * SEMANTIC_DIMS))
+      done++
+      if (done % 15 === 0 || done === batches.length) {
+        consola.info(\`Semantic index progress: \${done}/\${batches.length} batches\`)
+        await new Promise((resolve) => setImmediate(resolve))
+      }
+    }
+    return out
+  }
+  const workers = Array.from(
+    { length: threads },
+    () => new Worker(new URL('./semantic-worker.mjs', import.meta.url))
+  )
+  try {
+    await Promise.all(
+      workers.map(async (worker) => {
+        for (let start = batches.shift(); start !== undefined; ) {
+          const texts_ = texts.slice(start, start + BATCH_SIZE)
+          const vectors = await new Promise<Float32Array>((resolve, reject) => {
+            const onMessage = ({ out }: { out: Float32Array }) => {
+              cleanup()
+              resolve(out)
+            }
+            const onError = (err: Error) => {
+              cleanup()
+              reject(err)
+            }
+            const onExit = (code: number) => {
+              cleanup()
+              reject(new Error(\`Semantic worker exited unexpectedly (\${code})\`))
+            }
+            const cleanup = () => {
+              worker.off('message', onMessage)
+              worker.off('error', onError)
+              worker.off('exit', onExit)
+            }
+            worker.once('message', onMessage)
+            worker.once('error', onError)
+            worker.once('exit', onExit)
+            worker.postMessage({ id: start, texts: texts_ })
+          })
+          out.set(vectors, start * SEMANTIC_DIMS)
+          start = batches.shift()
+        }
+      })
+    )
+  } finally {
+    await Promise.all(workers.map((w) => w.terminate()))
+  }
+  return out
+}`,
+    'docs/.vitepress/hooks/semantic.ts (embedAll)'
+  )
+})
 // 8. Ensure vercel.json exists for zero-config Vercel deployments
 const vercelConfigPath = path.resolve('vercel.json')
 const vercelConfig =
