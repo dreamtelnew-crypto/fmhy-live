@@ -34,6 +34,13 @@ jobs:
           cache: pnpm
       - name: Setup Pages
         uses: actions/configure-pages@v6
+      - name: Cache semantic search embeddings
+        uses: actions/cache@v4
+        with:
+          path: docs/.vitepress/cache
+          key: semantic-cache-${{ hashFiles('docs/**/*.md', '!docs/public/single-page.md', '!docs/recently-removed.md') }}
+          restore-keys: |
+            semantic-cache-
       - name: Install dependencies
         run: pnpm install
       - name: Build with VitePress

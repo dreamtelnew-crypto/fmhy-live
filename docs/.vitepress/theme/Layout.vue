@@ -5,6 +5,8 @@ import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import Announcement from './components/Announcement.vue'
 import Base64Dialog from './components/Base64Dialog.vue'
 import CriticalDialog from './components/CriticalDialog.vue'
+import DocLinkTools from './components/DocLinkTools.vue'
+import MobileQuickBar from './components/MobileQuickBar.vue'
 import Sidebar from './components/SidebarCard.vue'
 import {
   dismissCritical,
@@ -339,6 +341,8 @@ onUnmounted(() => {
   >
     <div v-html="criticalBodyHtml"></div>
   </CriticalDialog>
+  <DocLinkTools />
+  <MobileQuickBar />
 </template>
 
 <style>

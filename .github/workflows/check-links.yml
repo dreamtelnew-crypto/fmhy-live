@@ -1,0 +1,38 @@
+name: Check Mirror Link Health
+
+on:
+  schedule:
+    - cron: '0 6 * * 0' # Weekly on Sunday at 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: check-links
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: github.repository != 'fmhy/edit'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install
+      - run: pnpm check:links
+      - name: Commit updated link health report
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/public/mirror-health.json
+          if git diff --cached --quiet; then
+            echo "No health changes."
+            exit 0
+          fi
+          git commit --no-verify -m "chore: update mirror link health report"
+          git push origin HEAD:main

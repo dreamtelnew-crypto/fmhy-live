@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-11-27T17:12:46.672Z",
+  "checkedCount": 40,
+  "flagged": {
+    "https://popcornmovies.st/": {
+      "status": "warn",
+      "code": 403,
+      "reason": "HTTP 403 (Cloudflare/rate-limit possible)"
+    },
+    "https://shuttletv.me/": {
+      "status": "warn",
+      "code": 403,
+      "reason": "HTTP 403 (Cloudflare/rate-limit possible)"
+    },
+    "https://bingebox.ac/": {
+      "status": "warn",
+      "code": 403,
+      "reason": "HTTP 403 (Cloudflare/rate-limit possible)"
+    },
+    "https://lfmx.app/": {
+      "status": "warn",
+      "code": 403,
+      "reason": "HTTP 403 (Cloudflare/rate-limit possible)"
+    }
+  }
+}

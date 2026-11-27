@@ -96,7 +96,9 @@ export const excluded = [
   'feedback.md',
   'index.md',
   'sandbox.md',
-  'startpage.md'
+  'startpage.md',
+  'mirror-updates.md',
+  'my-vault.md'
 ]
 
 // Strip the URL scheme and a leading "www." so "https://www.pi-hole.net/x" and
@@ -179,6 +181,8 @@ export const socialLinks: DefaultTheme.SocialLink[] = [
 export const nav: DefaultTheme.NavItem[] = [
   { text: '📚 Beginners Guide', link: '/beginners-guide' },
   { text: '📑 Changelog', link: '/posts/changelog-sites' },
+  { text: '⭐ Vault', link: '/my-vault' },
+  { text: '🔄 Digest', link: '/mirror-updates' },
   {
     text: '🛠️ Tools',
     items: [
@@ -230,6 +234,14 @@ export const sidebar: DefaultTheme.Sidebar | DefaultTheme.NavItemWithLink[] = [
   {
     text: '<span class="i-twemoji:light-bulb"></span> Contribute',
     link: '/other/contributing'
+  },
+  {
+    text: '<span class="i-twemoji:star"></span> My Vault',
+    link: '/my-vault'
+  },
+  {
+    text: '<span class="i-twemoji:counterclockwise-arrows-button"></span> Mirror Updates',
+    link: '/mirror-updates'
   },
   {
     text: 'Wiki',

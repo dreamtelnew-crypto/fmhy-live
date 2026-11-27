@@ -63,6 +63,66 @@ const basePrefix = baseUrl === '/' ? '' : baseUrl.replace(/\\/+$/, '')`,
     }
   }
 
+  out = replaceOnce(
+    out,
+    `            {
+              urlPattern: ({ request }) => request.mode === 'navigate',
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'pages-cache',
+                expiration: {
+                  maxEntries: 50,
+                  maxAgeSeconds: 60 * 60 * 24 // 1 day
+                }
+              }
+            }`,
+    `            {
+              urlPattern: ({ request }) => request.mode === 'navigate',
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'pages-cache',
+                networkTimeoutSeconds: 4,
+                expiration: {
+                  maxEntries: 200,
+                  maxAgeSeconds: 60 * 60 * 24 * 30 // 30 days
+                },
+                cacheableResponse: {
+                  statuses: [0, 200]
+                }
+              }
+            },
+            {
+              urlPattern: /(?:mirror-updates|mirror-health)\\.json$/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'mirror-data-cache',
+                networkTimeoutSeconds: 4,
+                expiration: {
+                  maxEntries: 10,
+                  maxAgeSeconds: 60 * 60 * 24 * 7
+                },
+                cacheableResponse: {
+                  statuses: [0, 200]
+                }
+              }
+            },
+            {
+              urlPattern: /(?:semantic-index\\.bin|@localSearchIndex.*\\.js)$/i,
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'search-index-cache',
+                expiration: {
+                  maxEntries: 16,
+                  maxAgeSeconds: 60 * 60 * 24 * 14
+                },
+                cacheableResponse: {
+                  statuses: [0, 200]
+                }
+              }
+            }`,
+    'docs/.vitepress/config.mts (Workbox offline cache)'
+  )
+
   return out
 })
 
@@ -130,6 +190,99 @@ export const meta = {
     'docs/.vitepress/shared.ts (feedback)'
   )
 
+  if (!out.includes(`'mirror-updates.md'`)) {
+    out = replaceOnce(
+      out,
+      `  'sandbox.md',
+  'startpage.md'
+]`,
+      `  'sandbox.md',
+  'startpage.md',
+  'mirror-updates.md',
+  'my-vault.md'
+]`,
+      'docs/.vitepress/shared.ts (excluded)'
+    )
+  }
+
+  if (!out.includes(`link: '/my-vault'`)) {
+    out = replaceOnce(
+      out,
+      `  { text: '📑 Changelog', link: '/posts/changelog-sites' },
+  {
+    text: '🛠️ Tools',`,
+      `  { text: '📑 Changelog', link: '/posts/changelog-sites' },
+  { text: '⭐ Vault', link: '/my-vault' },
+  { text: '🔄 Digest', link: '/mirror-updates' },
+  {
+    text: '🛠️ Tools',`,
+      'docs/.vitepress/shared.ts (nav)'
+    )
+    out = replaceOnce(
+      out,
+      `  {
+    text: '<span class="i-twemoji:light-bulb"></span> Contribute',
+    link: '/other/contributing'
+  },`,
+      `  {
+    text: '<span class="i-twemoji:light-bulb"></span> Contribute',
+    link: '/other/contributing'
+  },
+  {
+    text: '<span class="i-twemoji:star"></span> My Vault',
+    link: '/my-vault'
+  },
+  {
+    text: '<span class="i-twemoji:counterclockwise-arrows-button"></span> Mirror Updates',
+    link: '/mirror-updates'
+  },`,
+      'docs/.vitepress/shared.ts (sidebar)'
+    )
+  }
+
+  return out
+})
+
+// 2b. Exclude custom mirror pages from wiki markdown header transformer
+updateFile('docs/.vitepress/transformer/constants.ts', (text) => {
+  if (text.includes(`'mirror-updates.md'`)) return text
+  return replaceOnce(
+    text,
+    `  'sandbox.md',
+  'startpage.md'
+]`,
+    `  'sandbox.md',
+  'startpage.md',
+  'mirror-updates.md',
+  'my-vault.md'
+]`,
+    'docs/.vitepress/transformer/constants.ts (excluded)'
+  )
+})
+
+// 2c. Mount MobileQuickBar and DocLinkTools inside Layout.vue
+updateFile('docs/.vitepress/theme/Layout.vue', (text) => {
+  let out = text
+  if (!out.includes('MobileQuickBar')) {
+    out = replaceOnce(
+      out,
+      `import CriticalDialog from './components/CriticalDialog.vue'`,
+      `import CriticalDialog from './components/CriticalDialog.vue'
+import DocLinkTools from './components/DocLinkTools.vue'
+import MobileQuickBar from './components/MobileQuickBar.vue'`,
+      'docs/.vitepress/theme/Layout.vue (imports)'
+    )
+    out = replaceOnce(
+      out,
+      `  </CriticalDialog>
+</template>`,
+      `  </CriticalDialog>
+  <DocLinkTools />
+  <MobileQuickBar />
+</template>`,
+      'docs/.vitepress/theme/Layout.vue (template)'
+    )
+  }
   return out
 })
 
@@ -243,6 +396,13 @@ jobs:
           cache: pnpm
       - name: Setup Pages
         uses: actions/configure-pages@v6
+      - name: Cache semantic search embeddings
+        uses: actions/cache@v4
+        with:
+          path: docs/.vitepress/cache
+          key: semantic-cache-\${{ hashFiles('docs/**/*.md', '!docs/public/single-page.md', '!docs/recently-removed.md') }}
+          restore-keys: |
+            semantic-cache-
       - name: Install dependencies
         run: pnpm install
       - name: Build with VitePress
@@ -285,11 +445,72 @@ updateFile('.github/workflows/deploy-api.yml', (text) => {
   )
 })
 
-// 9. Harden semantic indexing on low-core CI containers (avoid Worker hang, add exit handler + progress)
-updateFile('docs/.vitepress/hooks/semantic.ts', (text) => {
-  if (text.includes('Semantic worker exited unexpectedly')) return text
+// 8. Ensure generate-removed.js, package.json, and .gitignore preserve mirror pages & generators
+updateFile('scripts/generate-removed.js', (text) => {
+  if (text.includes(`'docs/mirror-updates.md'`)) return text
   return replaceOnce(
     text,
+    `  'docs/public/single-page.md',
+  OUTPUT_FILE`,
+    `  'docs/public/single-page.md',
+  'docs/mirror-updates.md',
+  'docs/my-vault.md',
+  OUTPUT_FILE`,
+    'scripts/generate-removed.js (IGNORED_FILES)'
+  )
+})
+
+updateFile('package.json', (text) => {
+  let out = text
+  if (!out.includes('generate-mirror-updates.mjs')) {
+    out = replaceOnce(
+      out,
+      `"docs:build": "node scripts/generate-removed.js && node scripts/generate-single-page.js && vitepress build docs/",`,
+      `"docs:build": "node scripts/generate-removed.js && node scripts/generate-single-page.js && node scripts/generate-mirror-updates.mjs && vitepress build docs/",`,
+      'package.json (docs:build)'
+    )
+    out = replaceOnce(
+      out,
+      `"docs:dev": "node scripts/generate-removed.js && node scripts/generate-single-page.js && vitepress dev docs/",`,
+      `"docs:dev": "node scripts/generate-removed.js && node scripts/generate-single-page.js && node scripts/generate-mirror-updates.mjs && vitepress dev docs/",`,
+      'package.json (docs:dev)'
+    )
+  }
+  if (!out.includes('"check:links"')) {
+    out = replaceOnce(
+      out,
+      `"docs:preview": "vitepress preview docs/",`,
+      `"docs:preview": "vitepress preview docs/",\n    "check:links": "node scripts/check-mirror-links.mjs",`,
+      'package.json (check:links)'
+    )
+  }
+  return out
+})
+
+updateFile('.gitignore', (text) => {
+  if (text.includes('docs/public/mirror-updates.json')) return text
+  return replaceOnce(
+    text,
+    `docs/public/single-page.md`,
+    `docs/public/single-page.md\ndocs/public/mirror-updates.json`,
+    '.gitignore'
+  )
+})
+
+// 9. Harden semantic indexing on low-core CI containers (avoid Worker hang, add exit handler + progress)
+updateFile('docs/.vitepress/hooks/semantic.ts', (text) => {
+  let out = text
+  if (!out.includes('FMHY_SKIP_SEMANTIC')) {
+    out = replaceOnce(
+      out,
+      `export async function generateSemanticIndex(config: SiteConfig) {\n  const start = performance.now()`,
+      `export async function generateSemanticIndex(config: SiteConfig) {\n  if (process.env.FMHY_SKIP_SEMANTIC === 'true') {\n    consola.info('Skipping semantic search index (FMHY_SKIP_SEMANTIC=true).')\n    return\n  }\n  const start = performance.now()`,
+      'docs/.vitepress/hooks/semantic.ts (FMHY_SKIP_SEMANTIC)'
+    )
+  }
+  if (out.includes('Semantic worker exited unexpectedly')) return out
+  return replaceOnce(
+    out,
     `async function embedAll(texts: string[]): Promise<Float32Array> {
   const out = new Float32Array(texts.length * SEMANTIC_DIMS)
   const batches: number[] = []
@@ -390,7 +611,7 @@ updateFile('docs/.vitepress/hooks/semantic.ts', (text) => {
     'docs/.vitepress/hooks/semantic.ts (embedAll)'
   )
 })
-// 8. Ensure vercel.json exists for zero-config Vercel deployments
+// 10. Ensure vercel.json exists for zero-config Vercel deployments
 const vercelConfigPath = path.resolve('vercel.json')
 const vercelConfig =
   JSON.stringify(
