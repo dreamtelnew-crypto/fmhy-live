@@ -17,6 +17,7 @@
 import type { Theme } from 'vitepress'
 import { withBase } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
+import { initMirrorAppearance } from './composables/mirrorAppearance'
 import { loadProgress } from './composables/nprogress'
 import {
   cancelPendingScroll,
@@ -28,6 +29,7 @@ import Post from './PostLayout.vue'
 import { useThemeHandler } from './themes/themeHandler'
 
 import './style.scss'
+import './styles/mirrorStudio.css'
 import 'virtual:uno.css'
 
 import FloatingVue from 'floating-vue'
@@ -138,6 +140,7 @@ export default {
     loadProgress(router)
 
     if (typeof window !== 'undefined') {
+      initMirrorAppearance()
       applySeasonalBranding()
       requestAnimationFrame(applySeasonalBranding)
 

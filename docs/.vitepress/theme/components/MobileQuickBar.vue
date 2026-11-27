@@ -2,6 +2,7 @@
 import { useWindowScroll } from '@vueuse/core'
 import { useData, useRoute, useRouter, withBase } from 'vitepress'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { isStudioOpen } from '../composables/mirrorAppearance'
 import { loadVault, pinnedLinks } from '../composables/mirrorVault'
 
 const { frontmatter } = useData()
@@ -119,6 +120,16 @@ const scrollToTop = () => {
     <button
       type="button"
       class="fmhy-qbar-btn"
+      :class="{ 'is-active': isStudioOpen }"
+      @click="isStudioOpen = !isStudioOpen"
+    >
+      <span class="i-lucide:palette text-lg" aria-hidden="true" />
+      <span>Studio</span>
+    </button>
+
+    <button
+      type="button"
+      class="fmhy-qbar-btn"
       :class="{ 'is-active': isVaultActive }"
       @click="goTo('/my-vault')"
     >
@@ -159,7 +170,7 @@ const scrollToTop = () => {
   bottom: 0;
   z-index: 45;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: center;
   gap: 2px;
   padding: 6px 6px max(6px, env(safe-area-inset-bottom));

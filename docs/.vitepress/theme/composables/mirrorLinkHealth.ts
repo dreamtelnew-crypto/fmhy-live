@@ -122,6 +122,7 @@ const CORE_OFFLINE_ROUTES = [
   '/internet-tools',
   '/mirror-updates',
   '/my-vault',
+  '/studio',
   '/mirror-updates.json',
   '/mirror-health.json'
 ]

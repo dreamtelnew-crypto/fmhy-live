@@ -1,0 +1,89 @@
+/* Mirror typography, color, and live wallpaper layer styles */
+
+.fmhy-wallpaper-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-image: var(--fmhy-wp-image, none);
+  background-size: var(--fmhy-wp-size, cover);
+  background-repeat: var(--fmhy-wp-repeat, repeat);
+  background-position: var(--fmhy-wp-position, center);
+  filter: blur(var(--fmhy-wp-blur, 0px));
+  transition: opacity 0.25s ease;
+}
+
+html.has-mirror-wallpaper .fmhy-wallpaper-backdrop {
+  opacity: var(--fmhy-wp-opacity, 0.42);
+}
+
+html.has-mirror-wallpaper body,
+html.has-mirror-wallpaper .Layout {
+  background: transparent;
+}
+
+html.has-mirror-wallpaper .VPContent,
+html.has-mirror-wallpaper .VPDoc,
+html.has-mirror-wallpaper .VPHome {
+  position: relative;
+  z-index: 1;
+}
+
+html.has-mirror-wallpaper .VPDoc .content-container {
+  background: color-mix(in srgb, var(--vp-c-bg) 84%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 20px 24px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--vp-c-divider) 65%, transparent);
+}
+
+@media (max-width: 767px) {
+  html.has-mirror-wallpaper .VPDoc .content-container {
+    padding: 14px 12px;
+    border-radius: 12px;
+  }
+}
+
+html.has-mirror-wallpaper .VPNavBar,
+html.has-mirror-wallpaper .VPLocalNav {
+  background: color-mix(in srgb, var(--vp-c-bg) 82%, transparent) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+html.has-mirror-wallpaper .VPFeature {
+  background: color-mix(in srgb, var(--vp-c-bg-soft) 84%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Live typography & highlight customization */
+.vp-doc {
+  font-size: var(--fmhy-font-size, 16px);
+  line-height: var(--fmhy-line-height, 1.65);
+  letter-spacing: var(--fmhy-letter-spacing, 0em);
+}
+
+.vp-doc p,
+.vp-doc li,
+.vp-doc blockquote,
+.vp-doc td,
+.vp-doc th {
+  font-size: var(--fmhy-font-size, 16px);
+  line-height: var(--fmhy-line-height, 1.65);
+  letter-spacing: var(--fmhy-letter-spacing, 0em);
+}
+
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.vp-doc h4,
+.VPHero .name {
+  font-family: var(--fmhy-heading-font, var(--vp-font-family-base));
+}
+
+.vp-doc a:not(.VPButton):not(.header-anchor) {
+  color: var(--fmhy-link-color, var(--vp-c-brand-1));
+}

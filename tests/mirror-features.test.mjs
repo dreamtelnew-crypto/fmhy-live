@@ -7,6 +7,12 @@ import process from 'node:process'
 import { describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { getFontCatalog } from '../docs/.vitepress/theme/data/fontsCatalog.ts'
+import {
+  buildMirrorWallpaper,
+  getAllMirrorThemes,
+  resolveMirrorThemeColors
+} from '../docs/.vitepress/theme/themes/mirrorThemes.ts'
 import {
   extractBulletLinks,
   generateMirrorUpdates
@@ -68,7 +74,7 @@ describe('mirror custom pages and config invariants', () => {
       'utf8'
     )
 
-    for (const page of ['mirror-updates.md', 'my-vault.md']) {
+    for (const page of ['mirror-updates.md', 'my-vault.md', 'studio.md']) {
       assert.equal(
         existsSync(path.join(ROOT_DIR, 'docs', page)),
         true,
@@ -78,6 +84,35 @@ describe('mirror custom pages and config invariants', () => {
       assert.equal(transformerConstants.includes(`'${page}'`), true)
       assert.equal(removedGen.includes(`'docs/${page}'`), true)
     }
+  })
+
+  test('provides 1,000+ verified fonts and 1,000+ unique wallpaper themes', () => {
+    const fonts = getFontCatalog()
+    assert.equal(
+      fonts.length >= 1000,
+      true,
+      `Expected >= 1000 fonts, got ${fonts.length}`
+    )
+
+    const themes = getAllMirrorThemes()
+    assert.equal(
+      themes.length >= 1000,
+      true,
+      `Expected >= 1000 themes, got ${themes.length}`
+    )
+    const uniqueNames = new Set(themes.map((t) => t.name))
+    assert.equal(uniqueNames.size, themes.length)
+
+    const sampleWpDark = buildMirrorWallpaper(themes[0], 'dark')
+    const sampleWpLight = buildMirrorWallpaper(themes[17], 'light')
+    assert.equal(
+      sampleWpDark.backgroundImage.includes('data:image/svg+xml'),
+      true
+    )
+    assert.notEqual(sampleWpDark.backgroundImage, sampleWpLight.backgroundImage)
+
+    const resolved = resolveMirrorThemeColors(themes[0], 'dark', false)
+    assert.equal(resolved.brand1.startsWith('hsl('), true)
   })
 
   test('manifest.json and vercel.json keep valid subpath-safe settings', () => {
@@ -95,7 +130,11 @@ describe('mirror custom pages and config invariants', () => {
 
   test('new custom markdown pages pass scripts/lint-markdown.js cleanly', async () => {
     const linter = path.join(ROOT_DIR, 'scripts/lint-markdown.js')
-    for (const rel of ['docs/my-vault.md', 'docs/mirror-updates.md']) {
+    for (const rel of [
+      'docs/my-vault.md',
+      'docs/mirror-updates.md',
+      'docs/studio.md'
+    ]) {
       const { stdout } = await execFile(
         process.execPath,
         [linter, path.join(ROOT_DIR, rel)],
