@@ -6,6 +6,7 @@ import Announcement from './components/Announcement.vue'
 import Base64Dialog from './components/Base64Dialog.vue'
 import CriticalDialog from './components/CriticalDialog.vue'
 import DocLinkTools from './components/DocLinkTools.vue'
+import HiddenVaultPanel from './components/HiddenVaultPanel.vue'
 import LiveWallpaperCanvas from './components/LiveWallpaperCanvas.vue'
 import MobileQuickBar from './components/MobileQuickBar.vue'
 import Sidebar from './components/SidebarCard.vue'
@@ -15,6 +16,7 @@ import {
   isCriticalDismissed
 } from './composables/criticalNotes'
 import { getCriticalNote } from './composables/criticalRegistry'
+import { isHiddenVaultOpen } from './composables/hiddenVault'
 import { isStudioOpen } from './composables/mirrorAppearance'
 import { useSearchFromQuery } from './composables/searchFromQuery'
 import { useSearchPrefetch } from './composables/searchPrefetch'
@@ -286,14 +288,65 @@ watch(
   { flush: 'post' }
 )
 
+const checkHiddenVaultHash = () => {
+  const hash = window.location.hash.replace('#', '').toLowerCase()
+  if (hash === 'vault' || hash === '18+' || hash === 'nsfw') {
+    isHiddenVaultOpen.value = true
+  }
+}
+
+const closeHiddenVault = () => {
+  isHiddenVaultOpen.value = false
+  const hash = window.location.hash.replace('#', '').toLowerCase()
+  if (hash === 'vault' || hash === '18+' || hash === 'nsfw') {
+    window.history.replaceState(
+      null,
+      '',
+      window.location.pathname + window.location.search
+    )
+  }
+}
+
+let vaultLogoClicks = 0
+let vaultLogoTimer: ReturnType<typeof setTimeout> | null = null
+
+const handleHiddenVaultKey = (e: KeyboardEvent) => {
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'v') {
+    e.preventDefault()
+    isHiddenVaultOpen.value = !isHiddenVaultOpen.value
+  }
+}
+
+const handleHiddenVaultLogoClick = (e: MouseEvent) => {
+  const target = e.target as HTMLElement | null
+  if (!target?.closest('.VPNavBarTitle')) return
+  vaultLogoClicks += 1
+  if (vaultLogoTimer) clearTimeout(vaultLogoTimer)
+  if (vaultLogoClicks >= 5) {
+    vaultLogoClicks = 0
+    e.preventDefault()
+    isHiddenVaultOpen.value = true
+    return
+  }
+  vaultLogoTimer = setTimeout(() => {
+    vaultLogoClicks = 0
+  }, 2000)
+}
+
 onMounted(() => {
   window.addEventListener('click', handleClick, { capture: true })
+  window.addEventListener('click', handleHiddenVaultLogoClick, {
+    passive: false
+  })
   window.addEventListener('auxclick', handleAuxClick, { capture: true })
   window.addEventListener('mousedown', handleMiddleMouseDown, {
     capture: true
   })
   window.addEventListener('scroll', scheduleMobileLinkUpdate, { passive: true })
   window.addEventListener('click', handleAnyClick, { passive: true })
+  window.addEventListener('hashchange', checkHiddenVaultHash)
+  window.addEventListener('keydown', handleHiddenVaultKey)
+  checkHiddenVaultHash()
   observeScrollInset()
   scheduleMobileLinkUpdate()
   void correctInitialHashScroll()
@@ -302,12 +355,15 @@ onMounted(() => {
 onUnmounted(() => {
   insetResizeObserver?.disconnect()
   window.removeEventListener('click', handleClick, { capture: true })
+  window.removeEventListener('click', handleHiddenVaultLogoClick)
   window.removeEventListener('auxclick', handleAuxClick, { capture: true })
   window.removeEventListener('mousedown', handleMiddleMouseDown, {
     capture: true
   })
   window.removeEventListener('scroll', scheduleMobileLinkUpdate)
   window.removeEventListener('click', handleAnyClick)
+  window.removeEventListener('hashchange', checkHiddenVaultHash)
+  window.removeEventListener('keydown', handleHiddenVaultKey)
 })
 </script>
 
@@ -358,6 +414,7 @@ onUnmounted(() => {
         <ThemeStudio @close="isStudioOpen = false" />
       </div>
     </div>
+    <HiddenVaultPanel v-if="isHiddenVaultOpen" @close="closeHiddenVault" />
   </Teleport>
 </template>
 
