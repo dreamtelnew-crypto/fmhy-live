@@ -2,7 +2,7 @@ name: Sync Upstream FMHY
 
 on:
   schedule:
-    - cron: '0 3 * * *' # Daily at 03:00 UTC
+    - cron: '0 */6 * * *' # Every 6 hours
   workflow_dispatch:
 
 permissions:
@@ -44,7 +44,7 @@ jobs:
             exit 0
           fi
           git merge -X theirs --no-commit --no-edit upstream/main || true
-          git checkout --ours -- .github/workflows/ scripts/apply-mirror-config.mjs scripts/generate-mirror-updates.mjs scripts/generate-font-catalog.mjs scripts/check-mirror-links.mjs docs/my-vault.md docs/mirror-updates.md docs/studio.md docs/public/mirror-health.json docs/.vitepress/theme/components/MobileQuickBar.vue docs/.vitepress/theme/components/DocLinkTools.vue docs/.vitepress/theme/components/MyVault.vue docs/.vitepress/theme/components/MirrorUpdates.vue docs/.vitepress/theme/components/ThemeStudio.vue docs/.vitepress/theme/components/AppearancePanel.vue docs/.vitepress/theme/composables/mirrorVault.ts docs/.vitepress/theme/composables/mirrorLinkHealth.ts docs/.vitepress/theme/composables/mirrorAppearance.ts docs/.vitepress/theme/data/fontsCatalog.ts docs/.vitepress/theme/themes/mirrorThemes.ts docs/.vitepress/theme/themes/themeHandler.ts docs/.vitepress/theme/styles/mirrorStudio.css tests/mirror-features.test.mjs vercel.json
+          git checkout --ours -- .github/workflows/ scripts/apply-mirror-config.mjs scripts/generate-mirror-updates.mjs scripts/generate-font-catalog.mjs scripts/check-mirror-links.mjs docs/my-vault.md docs/mirror-updates.md docs/studio.md docs/public/mirror-health.json docs/public/data/vaultLinks.json docs/.vitepress/theme/components/MobileQuickBar.vue docs/.vitepress/theme/components/DocLinkTools.vue docs/.vitepress/theme/components/MyVault.vue docs/.vitepress/theme/components/MirrorUpdates.vue docs/.vitepress/theme/components/ThemeStudio.vue docs/.vitepress/theme/components/AppearancePanel.vue docs/.vitepress/theme/components/HiddenVaultPanel.vue docs/.vitepress/theme/components/LiveWallpaperCanvas.vue docs/.vitepress/theme/composables/mirrorVault.ts docs/.vitepress/theme/composables/mirrorLinkHealth.ts docs/.vitepress/theme/composables/mirrorAppearance.ts docs/.vitepress/theme/composables/hiddenVault.ts docs/.vitepress/theme/data/fontsCatalog.ts docs/.vitepress/theme/themes/mirrorThemes.ts docs/.vitepress/theme/themes/themeHandler.ts docs/.vitepress/theme/styles/mirrorStudio.css docs/.vitepress/theme/utils/mirrorQr.ts tests/mirror-features.test.mjs vercel.json
           node scripts/apply-mirror-config.mjs
           git add -A
           if git diff --cached --quiet; then

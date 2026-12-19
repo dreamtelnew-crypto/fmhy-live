@@ -9,6 +9,7 @@ import DocLinkTools from './components/DocLinkTools.vue'
 import HiddenVaultPanel from './components/HiddenVaultPanel.vue'
 import LiveWallpaperCanvas from './components/LiveWallpaperCanvas.vue'
 import MobileQuickBar from './components/MobileQuickBar.vue'
+import NfoBanner from './components/NfoBanner.vue'
 import Sidebar from './components/SidebarCard.vue'
 import ThemeStudio from './components/ThemeStudio.vue'
 import {
@@ -170,7 +171,8 @@ const correctInitialHashScroll = async () => {
   if (!window.location.hash) return
 
   const navigation = performance.getEntriesByType('navigation')[0] as
-    PerformanceNavigationTiming | undefined
+    | PerformanceNavigationTiming
+    | undefined
   if (navigation?.type === 'back_forward') return
 
   const previousScrollRestoration = history.scrollRestoration
@@ -374,6 +376,9 @@ onUnmounted(() => {
   <Layout>
     <template #sidebar-nav-after>
       <Sidebar />
+    </template>
+    <template #home-hero-before>
+      <NfoBanner />
     </template>
     <template #home-hero-info-before>
       <Announcement />

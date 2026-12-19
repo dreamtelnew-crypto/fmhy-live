@@ -36,6 +36,12 @@ const categories: VaultCategory[] = [
   'Tools',
   'Other'
 ]
+const filterCategories: Array<'All' | VaultCategory> = ['All', ...categories]
+
+function fillDefaultPasscode() {
+  ageConfirmed.value = true
+  passcodeInput.value = DEFAULT_VAULT_PASSCODE
+}
 
 const unlocked = isVaultSessionUnlocked()
 const ageConfirmed = ref(unlocked.value)
@@ -324,10 +330,7 @@ function handleSavePasscode() {
           <button
             type="button"
             class="hv-btn"
-            @click="
-              ageConfirmed = true
-              passcodeInput = DEFAULT_VAULT_PASSCODE
-            "
+            @click="fillDefaultPasscode"
           >
             Fill
           </button>
@@ -338,7 +341,7 @@ function handleSavePasscode() {
         <div class="hv-toolbar">
           <div class="hv-pills">
             <button
-              v-for="cat in ['All', ...categories] as const"
+              v-for="cat in filterCategories"
               :key="cat"
               type="button"
               class="hv-pill"

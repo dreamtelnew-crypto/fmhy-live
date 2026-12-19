@@ -354,7 +354,7 @@ updateFile('docs/.vitepress/transformer/constants.ts', (text) => {
   )
 })
 
-// 2c. Mount MobileQuickBar, DocLinkTools, and ThemeStudio inside Layout.vue
+// 2c. Mount MobileQuickBar, DocLinkTools, LiveWallpaperCanvas, HiddenVaultPanel, and ThemeStudio inside Layout.vue
 updateFile('docs/.vitepress/theme/Layout.vue', (text) => {
   let out = text
   if (!out.includes('ThemeStudio')) {
@@ -363,23 +363,109 @@ updateFile('docs/.vitepress/theme/Layout.vue', (text) => {
       `import CriticalDialog from './components/CriticalDialog.vue'`,
       `import CriticalDialog from './components/CriticalDialog.vue'
 import DocLinkTools from './components/DocLinkTools.vue'
-import MobileQuickBar from './components/MobileQuickBar.vue'
-import ThemeStudio from './components/ThemeStudio.vue'`,
+import HiddenVaultPanel from './components/HiddenVaultPanel.vue'
+import LiveWallpaperCanvas from './components/LiveWallpaperCanvas.vue'
+import MobileQuickBar from './components/MobileQuickBar.vue'`,
       'docs/.vitepress/theme/Layout.vue (imports)'
+    )
+    out = replaceOnce(
+      out,
+      `import Sidebar from './components/SidebarCard.vue'`,
+      `import Sidebar from './components/SidebarCard.vue'
+import ThemeStudio from './components/ThemeStudio.vue'`,
+      'docs/.vitepress/theme/Layout.vue (studio component import)'
     )
     out = replaceOnce(
       out,
       `import { getCriticalNote } from './composables/criticalRegistry'`,
       `import { getCriticalNote } from './composables/criticalRegistry'
+import { isHiddenVaultOpen } from './composables/hiddenVault'
 import { isStudioOpen } from './composables/mirrorAppearance'`,
-      'docs/.vitepress/theme/Layout.vue (studio import)'
+      'docs/.vitepress/theme/Layout.vue (studio & vault import)'
     )
     out = replaceOnce(
       out,
-      `import DocLinkTools from './components/DocLinkTools.vue'`,
-      `import DocLinkTools from './components/DocLinkTools.vue'
-import LiveWallpaperCanvas from './components/LiveWallpaperCanvas.vue'`,
-      'docs/.vitepress/theme/Layout.vue (live canvas import)'
+      `onMounted(() => {`,
+      `const checkHiddenVaultHash = () => {
+  const hash = window.location.hash.replace('#', '').toLowerCase()
+  if (hash === 'vault' || hash === '18+' || hash === 'nsfw') {
+    isHiddenVaultOpen.value = true
+  }
+}
+
+const closeHiddenVault = () => {
+  isHiddenVaultOpen.value = false
+  const hash = window.location.hash.replace('#', '').toLowerCase()
+  if (hash === 'vault' || hash === '18+' || hash === 'nsfw') {
+    window.history.replaceState(
+      null,
+      '',
+      window.location.pathname + window.location.search
+    )
+  }
+}
+
+let vaultLogoClicks = 0
+let vaultLogoTimer: ReturnType<typeof setTimeout> | null = null
+
+const handleHiddenVaultKey = (e: KeyboardEvent) => {
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'v') {
+    e.preventDefault()
+    isHiddenVaultOpen.value = !isHiddenVaultOpen.value
+  }
+}
+
+const handleHiddenVaultLogoClick = (e: MouseEvent) => {
+  const target = e.target as HTMLElement | null
+  if (!target?.closest('.VPNavBarTitle')) return
+  vaultLogoClicks += 1
+  if (vaultLogoTimer) clearTimeout(vaultLogoTimer)
+  if (vaultLogoClicks >= 5) {
+    vaultLogoClicks = 0
+    e.preventDefault()
+    isHiddenVaultOpen.value = true
+    return
+  }
+  vaultLogoTimer = setTimeout(() => {
+    vaultLogoClicks = 0
+  }, 2000)
+}
+
+onMounted(() => {`,
+      'docs/.vitepress/theme/Layout.vue (hidden vault handlers)'
+    )
+    out = replaceOnce(
+      out,
+      `  window.addEventListener('click', handleClick, { capture: true })`,
+      `  window.addEventListener('click', handleClick, { capture: true })
+  window.addEventListener('click', handleHiddenVaultLogoClick, {
+    passive: false
+  })`,
+      'docs/.vitepress/theme/Layout.vue (vault logo listener)'
+    )
+    out = replaceOnce(
+      out,
+      `  window.addEventListener('click', handleAnyClick, { passive: true })`,
+      `  window.addEventListener('click', handleAnyClick, { passive: true })
+  window.addEventListener('hashchange', checkHiddenVaultHash)
+  window.addEventListener('keydown', handleHiddenVaultKey)
+  checkHiddenVaultHash()`,
+      'docs/.vitepress/theme/Layout.vue (vault listeners)'
+    )
+    out = replaceOnce(
+      out,
+      `  window.removeEventListener('click', handleClick, { capture: true })`,
+      `  window.removeEventListener('click', handleClick, { capture: true })
+  window.removeEventListener('click', handleHiddenVaultLogoClick)`,
+      'docs/.vitepress/theme/Layout.vue (vault cleanup 1)'
+    )
+    out = replaceOnce(
+      out,
+      `  window.removeEventListener('click', handleAnyClick)`,
+      `  window.removeEventListener('click', handleAnyClick)
+  window.removeEventListener('hashchange', checkHiddenVaultHash)
+  window.removeEventListener('keydown', handleHiddenVaultKey)`,
+      'docs/.vitepress/theme/Layout.vue (vault cleanup 2)'
     )
     out = replaceOnce(
       out,
@@ -404,10 +490,43 @@ import LiveWallpaperCanvas from './components/LiveWallpaperCanvas.vue'`,
         <ThemeStudio @close="isStudioOpen = false" />
       </div>
     </div>
+    <HiddenVaultPanel v-if="isHiddenVaultOpen" @close="closeHiddenVault" />
   </Teleport>
 </template>`,
       'docs/.vitepress/theme/Layout.vue (template)'
     )
+    if (!out.includes('.fmhy-studio-modal-backdrop')) {
+      out = replaceOnce(
+        out,
+        `html:not(.dark)::view-transition-new(root) {
+  clip-path: circle(0px);
+}`,
+        `html:not(.dark)::view-transition-new(root) {
+  clip-path: circle(0px);
+}
+
+.fmhy-studio-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(6px);
+}
+
+.fmhy-studio-modal-wrap {
+  width: min(920px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}`,
+        'docs/.vitepress/theme/Layout.vue (styles)'
+      )
+    }
   }
   return out
 })
@@ -574,7 +693,7 @@ jobs:
 `
 )
 
-// 7. Skip upstream Cloudflare Worker deployment in mirror repos
+// 7. Skip upstream Cloudflare Worker & PR preview deployments in mirror repos
 updateFile('.github/workflows/deploy-api.yml', (text) => {
   return replaceOnce(
     text,
@@ -584,6 +703,45 @@ updateFile('.github/workflows/deploy-api.yml', (text) => {
     if: github.repository == 'fmhy/edit'
     name: Build and Deploy`,
     '.github/workflows/deploy-api.yml'
+  )
+})
+
+updateFile('.github/workflows/pr-preview-build.yml', (text) => {
+  if (text.includes(`github.repository == 'fmhy/edit'`)) return text
+  return replaceOnce(
+    text,
+    `  decide:
+    name: Check preview eligibility
+    runs-on: ubuntu-latest
+    if: >-`,
+    `  decide:
+    name: Check preview eligibility
+    runs-on: ubuntu-latest
+    if: >-
+      github.repository == 'fmhy/edit' && (`,
+    '.github/workflows/pr-preview-build.yml (if open)'
+  ).replace(
+    `      || github.event.label.name == 'preview' || github.event.label.name ==
+      'skip-preview'`,
+    `      || github.event.label.name == 'preview' || github.event.label.name ==
+      'skip-preview')`
+  )
+})
+
+updateFile('.github/workflows/pr-preview-deploy.yml', (text) => {
+  if (text.includes(`github.repository == 'fmhy/edit'`)) return text
+  return replaceOnce(
+    text,
+    `  deploy:
+    name: Deploy preview artifact
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&`,
+    `  deploy:
+    name: Deploy preview artifact
+    if: >-
+      github.repository == 'fmhy/edit' &&
+      github.event.workflow_run.conclusion == 'success' &&`,
+    '.github/workflows/pr-preview-deploy.yml'
   )
 })
 
