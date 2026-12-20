@@ -1,13 +1,13 @@
 {
-  "checkedAt": "2026-12-19T14:04:42.698Z",
+  "checkedAt": "2026-12-20T11:29:02.345Z",
   "checkedCount": 120,
   "flagged": {
-    "https://www.reddit.com/r/FREEMEDIAHECKYEAH/wiki/index": {
+    "https://www.reddit.com/r/FREEMEDIAHECKYEAH/wiki/adblock-vpn-privacy#wiki_.25BA_adblocking": {
       "status": "warn",
       "code": 403,
       "reason": "HTTP 403 (Cloudflare/rate-limit possible)"
     },
-    "https://www.reddit.com/r/FREEMEDIAHECKYEAH/wiki/adblock-vpn-privacy#wiki_.25BA_adblocking": {
+    "https://www.reddit.com/r/FREEMEDIAHECKYEAH/wiki/index": {
       "status": "warn",
       "code": 403,
       "reason": "HTTP 403 (Cloudflare/rate-limit possible)"
@@ -47,17 +47,12 @@
       "code": 403,
       "reason": "HTTP 403 (Cloudflare/rate-limit possible)"
     },
-    "https://way2movies.live/": {
-      "status": "warn",
-      "code": 403,
-      "reason": "HTTP 403 (Cloudflare/rate-limit possible)"
-    },
     "https://beta.way2movies.live/": {
       "status": "warn",
       "code": 403,
       "reason": "HTTP 403 (Cloudflare/rate-limit possible)"
     },
-    "https://chillflix.lol/": {
+    "https://way2movies.live/": {
       "status": "warn",
       "code": 403,
       "reason": "HTTP 403 (Cloudflare/rate-limit possible)"
@@ -82,12 +77,17 @@
       "code": 403,
       "reason": "HTTP 403 (Cloudflare/rate-limit possible)"
     },
-    "https://rivestream.cz/": {
+    "https://rivestream.st/": {
       "status": "warn",
       "code": 403,
       "reason": "HTTP 403 (Cloudflare/rate-limit possible)"
     },
-    "https://rivestream.st/": {
+    "https://chillflix.lol/": {
+      "status": "warn",
+      "code": 403,
+      "reason": "HTTP 403 (Cloudflare/rate-limit possible)"
+    },
+    "https://rivestream.cz/": {
       "status": "warn",
       "code": 403,
       "reason": "HTTP 403 (Cloudflare/rate-limit possible)"
